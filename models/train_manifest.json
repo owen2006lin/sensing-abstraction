@@ -1,15 +1,15 @@
 {
-  "trained": "2026-12-19T20:31:03",
+  "trained": "2026-12-19T20:34:08",
   "git": {
-    "commit": "0b533d89ccc6563aad6a3a4de79e1338b38911ad",
-    "short": "0b533d8",
+    "commit": "fcdcbacfad1eed74a2c62e10d07461819e51afcb",
+    "short": "fcdcbac",
     "branch": "main",
-    "dirty": true,
-    "changed_sha256": "cdca88c0117670ac6f69ac8fd134f39a789c859632e0410561c9134503730d4c",
-    "n_untracked": 2
+    "dirty": false,
+    "changed_sha256": "",
+    "n_untracked": 0
   },
   "environment": {
-    "timestamp": "2026-12-19T20:31:03",
+    "timestamp": "2026-12-19T20:34:08",
     "python": "3.12.3",
     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
     "packages": {
@@ -23,19 +23,13 @@
       "shap": "0.52.0"
     },
     "git": {
-      "commit": "0b533d89ccc6563aad6a3a4de79e1338b38911ad",
-      "short": "0b533d8",
+      "commit": "fcdcbacfad1eed74a2c62e10d07461819e51afcb",
+      "short": "fcdcbac",
       "branch": "main",
-      "dirty": true,
-      "changed_files": [
-        "models/full_classifier.joblib",
-        "models/position_model.joblib",
-        "scripts/train.py",
-        "src/components/detection.py",
-        "src/components/range/regime.py"
-      ],
-      "changed_sha256": "cdca88c0117670ac6f69ac8fd134f39a789c859632e0410561c9134503730d4c",
-      "n_untracked": 2
+      "dirty": false,
+      "changed_files": [],
+      "changed_sha256": "",
+      "n_untracked": 0
     }
   },
   "split": {
@@ -50,27 +44,27 @@
         "file": "data/feature_cache/full_class_features.csv",
         "sha256": "89d2f25364bd9d34d5daef5175236f8d6b07c17d109ea1761fa5732cc5778fd5",
         "features": [
-          "rss_total_db",
-          "first_rss_minus_dom",
-          "az_off_boresight",
-          "bistatic_range_m",
-          "n_targets",
-          "zoa_spread_w",
-          "k_factor_db",
-          "aoa_spread_w",
           "abs_bistatic_doppler_hz",
-          "n_mpc",
+          "first_rss_minus_dom",
           "abs_frac_v",
-          "radial_velocity",
           "rms_delay_spread",
-          "log_R",
+          "aoa_spread_w",
+          "rx_elevation_deg",
           "speed",
-          "rss_max",
-          "abs_frac_u",
           "nn_norm_range_sep",
-          "dom_excess_delay",
           "nn_norm_ang_sep",
-          "rx_elevation_deg"
+          "k_factor_db",
+          "bistatic_range_m",
+          "radial_velocity",
+          "abs_frac_u",
+          "dom_excess_delay",
+          "rss_max",
+          "log_R",
+          "n_mpc",
+          "rss_total_db",
+          "zoa_spread_w",
+          "az_off_boresight",
+          "n_targets"
         ],
         "splits": {
           "fit": {
@@ -263,10 +257,10 @@
           }
         },
         "path": "models/full_classifier.joblib",
-        "sha256": "1c9411b516564f9fd8d3efbdbb2ee4fff4de154f6a44e3fc30084c8b66f5622d",
-        "modified": "2026-12-19T20:31:09"
+        "sha256": "fae935674260d53ee8acfad2300b1d9ddeb1fa885b0385187ab92f93c88480e2",
+        "modified": "2026-12-19T20:34:14"
       },
-      "fit_seconds": 5.5
+      "fit_seconds": 5.9
     },
     "position": {
       "data": {
@@ -629,10 +623,10 @@
           }
         },
         "path": "models/position_model.joblib",
-        "sha256": "23c7ca2b995192f7dfe5b1d57d6e0a8d306ea7f028ab48662f252dd2c191308a",
-        "modified": "2026-12-19T20:31:13"
+        "sha256": "b732d71b22d5279efc133ec6e10059a9892677cd709a3c21e669cbc2b1922415",
+        "modified": "2026-12-19T20:34:18"
       },
-      "fit_seconds": 4.0
+      "fit_seconds": 4.1
     }
   }
 }
