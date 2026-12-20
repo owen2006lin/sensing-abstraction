@@ -1,3 +1,5 @@
 *.html
 .venv/
 *.csv
+__pycache__/
+*.pyc
