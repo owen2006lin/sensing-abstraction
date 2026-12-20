@@ -1,6 +1,6 @@
 import polars as pl
 from src.data.load import load_pos, group_split
-from src.components.base import Component
+from src.components.base import Component, describe_part
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
@@ -115,6 +115,9 @@ class SlipMagModel(Component):
             model = make_pipeline(StandardScaler(), LogisticRegression(max_iter = 1000))
         self.model = model
 
+    def describe(self):
+        return {"settings" : {"features" : MAG_FEATURES, "values" : VALUES, "model" : describe_part(self.model)}}
+
     def fit(self, X, y):
         feats = X.select(MAG_FEATURES)
         slips = y.select(["slip_u", "slip_v"])
@@ -142,6 +145,13 @@ class SlipModel(Component):
         self.model = model
         # Slip magnitude given that a slip happened, conditioned on range / rss
         self.mag_model = mag_model if mag_model is not None else SlipMagModel()
+
+    def describe(self):
+        return {
+            "settings" : {"model" : describe_part(self.model), "ngrid" : NGRID, "edge_min" : EDGE_MIN,
+                          "close_scale" : CLOSE_SCALE, "p_towards_edge" : SLIP_P_TOWARDS},
+            "parts" : {"mag_model" : describe_part(self.mag_model)},
+        }
 
     def fit(self, X, y, print_params = False):
         slip_labels, _, slip_features = build_slip_features(X,y)

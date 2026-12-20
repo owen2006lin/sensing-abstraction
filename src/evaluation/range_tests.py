@@ -1,7 +1,7 @@
 from src.data.load import load_pos, group_split
 from src.components.position import FullPositionModel
 from src.components.range.range import RangeModel
-from src.evaluation.error_metrics import (scene_ids, tile_frame, to_draws, w1_null, plot_w1_null, score_models,
+from src.evaluation.suites.error_metrics import (scene_ids, tile_frame, to_draws, w1_null, plot_w1_null, score_models,
                                           print_table, slice_metrics, plot_slices, plot_marginals)
 import numpy as np
 import polars as pl
@@ -63,11 +63,12 @@ print_table(scores, "range error (m)")
 
 # ---- MC null W1 for the range model ----
 observed, null, p_value = w1_null(y_true, models["range model"])
-plot_w1_null(observed, null, p_value, "range error", "m")
+plot_w1_null(observed, null, p_value, "range error", "m").show()
 
-plot_marginals(y_true, models, "range error marginal", "range error (m)")
+plot_marginals(y_true, models, "range error marginal", "range error (m)").show()
 
 # ---- (6) W1 / CRPS sliced by range and neighbor separation ----
 for feature in SLICE_FEATURES:
     slices = slice_metrics(X_val, y_true, models, feature, n_bins = 8, crps = True)
-    plot_slices(slices, feature, "range error")
+    for fig in plot_slices(slices, feature, "range error").values():
+        fig.show()

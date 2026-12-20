@@ -1,7 +1,7 @@
 from src.data.load import load_class, load_pos, group_split, split_pairs, FEATURE_COLS, SHARED_FEATURES
 from src.components.detection import FullClassifier, MATCH_COLS
-from evaluation.detection_classes import ConstantClassifier, MDNClassifier, PairMDNClassifier, MDN_PARAMS, PAIR_MDN_PARAMS, ERROR_COLS
-from src.evaluation.c2st_classes import C2ST
+from src.evaluation.baselines.detection_classes import ConstantClassifier, MDNClassifier, ERROR_COLS
+from src.evaluation.suites.c2st_classes import C2ST
 from src.data.features import IndepFeature
 from src.feature_building.feature_selector import indep_mutual_split, process_pair_features
 from sklearn.metrics import roc_auc_score
@@ -11,6 +11,7 @@ import plotly.graph_objects as go
 
 
 MODEL_PATH = "models/full_classifier.joblib"
+MLP_PATH = "src/evaluation/baselines/models/MDN.joblib"
 
 tags, labels, features = load_class()
 [X, X_val, y, y_val, t, t_val] = group_split(tags, labels, features, return_tags = True)
@@ -102,7 +103,7 @@ def plot_mc_null(observed, null_eces, p_value, n_bins):
         yaxis_title = "count",
         template = "simple_white"
     )
-    fig.show()
+    return fig
 
 #--------------------------------------------------------------------------------------------------------------------#
 
@@ -253,13 +254,18 @@ def branch_metrics(ev, n_bins, point_idx = None, pair_idx = None):
         out[(branch, "resolution")] = decomp["resolution"]
         out[(branch, "uncertainty")] = decomp["uncertainty"]
         out[(branch, "auroc")] = auroc(p[mask], y[mask])
+        # noise floor : expected Brier if the model were the truth, mean p(1 - p)
+        out[(branch, "noise_floor")] = np.mean(p[mask] * (1 - p[mask]))
 
-    out[("mutual", "brier_joint")] = brier_multiclass(ev["p_pair"][pair_idx], ev["y_pair"][pair_idx])
+    p_pair = ev["p_pair"][pair_idx]
+    out[("mutual", "brier_joint")] = brier_multiclass(p_pair, ev["y_pair"][pair_idx])
+    out[("mutual", "noise_floor_joint")] = np.mean(1 - (p_pair**2).sum(axis = 1))
     return out
 
 
 # Bootstrap by scene : resample whole scenes with replacement, since points within a scene are correlated
-def scene_bootstrap(ev, n_bins, n_boot : int = 1000, alpha : float = 0.05, seed : int = 42):
+# Same seed + same scenes for every model, so resample i picks the same scenes for every model (paired, used for BSS)
+def scene_bootstrap(ev, n_bins, n_boot : int = 1000, alpha : float = 0.05, seed : int = 42, return_boots : bool = False):
     rng = np.random.default_rng(seed = seed)
     scenes = np.unique(ev["scene"])
     rows_by_scene = {s : np.flatnonzero(ev["scene"] == s) for s in scenes}
@@ -277,6 +283,8 @@ def scene_bootstrap(ev, n_bins, n_boot : int = 1000, alpha : float = 0.05, seed 
     for k in keys:
         vals = np.array([b[k] for b in boots])
         ci[k] = (np.nanquantile(vals, alpha / 2), np.nanquantile(vals, 1 - alpha / 2))
+    if return_boots:
+        return ci, boots
     return ci
 
 
@@ -293,16 +301,39 @@ def constant_preds(train_df, indep_preds, pair_preds):
 
 
 # models : {name : (indep_preds, pair_preds)}, so any extra baselines just need to output the same format
-def score_models(model : FullClassifier, X, labels, models : dict, n_bins : int = 15, n_boot : int = 1000, seed : int = 42):
+# ref : optional reference model for the Brier skill score, BSS = 1 - BS_model / BS_ref, per branch and for the pair joint
+SKILL_KEYS = [("non_mutual", "brier"), ("mutual", "brier"), ("pooled", "brier"), ("mutual", "brier_joint")]
+
+def score_models(model : FullClassifier, X, labels, models : dict, n_bins : int = 15, n_boot : int = 1000, seed : int = 42,
+                 ref : str = None, alpha : float = 0.05):
     rows = []
+    if ref is not None:
+        ref_ev = build_eval(model, X, labels, *models[ref])
+        ref_point = branch_metrics(ref_ev, n_bins)
+        _, ref_boots = scene_bootstrap(ref_ev, n_bins, n_boot, alpha, seed, return_boots = True)
+
     for name, (i_preds, p_preds) in models.items():
         ev = build_eval(model, X, labels, i_preds, p_preds)
         point = branch_metrics(ev, n_bins)
-        ci = scene_bootstrap(ev, n_bins, n_boot, seed = seed)
+        ci, boots = scene_bootstrap(ev, n_bins, n_boot, alpha, seed, return_boots = True)
 
         for (branch, metric), val in point.items():
             lo, hi = ci[(branch, metric)]
             rows.append({"model" : name, "branch" : branch, "metric" : metric, "value" : val, "lo" : lo, "hi" : hi})
+
+        if ref is None:
+            continue
+        # paired resamples, so the CI reflects the model vs ref difference and not each model's own scene noise
+        for (branch, metric) in SKILL_KEYS:
+            skill = np.array([1 - b[(branch, metric)] / r[(branch, metric)] for b, r in zip(boots, ref_boots)])
+            rows.append({
+                "model" : name,
+                "branch" : branch,
+                "metric" : metric.replace("brier", "bss"),
+                "value" : 1 - point[(branch, metric)] / ref_point[(branch, metric)],
+                "lo" : np.nanquantile(skill, alpha / 2),
+                "hi" : np.nanquantile(skill, 1 - alpha / 2)
+            })
 
     return pl.DataFrame(rows)
 
@@ -346,6 +377,7 @@ def slice_metrics(model : FullClassifier, X, labels, models : dict, feature : st
 
 
 def plot_slices(slices : pl.DataFrame, feature : str):
+    figs = {}
     for metric in ["auroc", "brier"]:
         fig = go.Figure()
         for name in slices["model"].unique(maintain_order = True):
@@ -358,11 +390,12 @@ def plot_slices(slices : pl.DataFrame, feature : str):
             yaxis_title = metric,
             template = "simple_white"
         )
-        fig.show()
+        figs[metric] = fig
+    return figs
 
 #--------------------------------------------------------------------------------------------------------------------#
 
-# (8) Baselines B1 (ConstantClassifier) and B4 (MDNClassifier) from src.evaluation.classes
+# (8) Baselines B1 (ConstantClassifier) and B4 (MDNClassifier) from src.evaluation.baselines.detection_classes
 # Both output a per point P(detected) with no pair coupling, so convert them into the FullClassifier
 # (indep_preds, pair_preds) format with the pair joint = product of marginals (independence)
 
@@ -481,7 +514,7 @@ def plot_c2st_null(c2st : C2ST, null_aucs, p_value, name : str):
         yaxis_title = "count",
         template = "simple_white"
     )
-    fig.show()
+    return fig
 
 # Which features the discriminator leans on, eg detected / nn_detected interactions point at the joint
 def plot_c2st_importance(c2st : C2ST, name : str, top_k : int = 15):
@@ -493,64 +526,132 @@ def plot_c2st_importance(c2st : C2ST, name : str, top_k : int = 15):
         yaxis = dict(autorange = "reversed"),
         template = "simple_white"
     )
-    fig.show()
+    return fig
 
 #--------------------------------------------------------------------------------------------------------------------#
 
-# Example usage:
+# (10) MC null ECE per branch
+# Same test as mc_null_ece, but every branch is scored on the same simulated label sets
 
-# ---- Setup : fit baselines B1, B4 and collect every model in (indep_preds, pair_preds) format ----
-y_base = baseline_labels(y, t)
-b1 = ConstantClassifier().fit(X, y_base)
-b1.save("src/evaluation/models/constant.joblib")
+def mc_null_ece_branches(model : FullClassifier, X, labels, indep_preds, pair_preds, n_bins : int, n_sims : int = 1000, seed : int = 42):
+    rng = np.random.default_rng(seed = seed)
+    ev = build_eval(model, X, labels, indep_preds, pair_preds)
+    p, y, mutual = ev["p_point"], ev["y_point"], ev["mutual"]
+    masks = {"non_mutual" : ~mutual, "mutual" : mutual, "pooled" : np.ones_like(mutual)}
 
-# inner group split of the train set for early stopping, so the eval set stays held out
-[X_b4, X_b4_val, y_b4, y_b4_val] = group_split(t, y_base, X)
-b4 = MDNClassifier().fit(X_b4, y_b4, X_b4_val, y_b4_val)
-b4.save("src/evaluation/models/MDN.joblib")
+    observed = {branch : ece(p[mask], y[mask], n_bins) for branch, mask in masks.items()}
+    null_eces = {branch : [] for branch in masks}
+    for _ in range(n_sims):
+        sim_labels = sample_detected(model, X, indep_preds, pair_preds, rng)
+        for branch, mask in masks.items():
+            null_eces[branch].append(ece(p[mask], sim_labels[mask], n_bins))
 
-b1_indep_preds, b1_pair_preds = to_branch_preds(full_classifier, inf_df, b1.predict_proba(inf_df), len(indep_preds), len(pair_preds))
-b4_indep_preds, b4_pair_preds = to_branch_preds(full_classifier, inf_df, b4.predict_proba(inf_df), len(indep_preds), len(pair_preds))
-
-# B5 : MDN with the same indep / mutual split as full_classifier, inner group split for early stopping
-[train_b5, val_b5, _, _] = group_split(t, y, train_df)
-b5 = FullClassifier(models = [MDNClassifier(), PairMDNClassifier()], params = [MDN_PARAMS, PAIR_MDN_PARAMS], callbacks = [None, None]).fit(train_b5, val_b5)
-b5_indep_preds, b5_pair_preds = b5.predict_proba(inf_df)
-
-models = {
-    "constant rate" : constant_preds(train_df, indep_preds, pair_preds),
-    "B1" : (b1_indep_preds, b1_pair_preds),
-    "B4" : (b4_indep_preds, b4_pair_preds),
-    "B5" : (b5_indep_preds, b5_pair_preds),
-    "full classifier" : (indep_preds, pair_preds)
-}
-
-# ---- (5), (6) Brier + Murphy decomposition, AUROC, per branch with scene bootstrap CIs ----
-scores = score_models(full_classifier, inf_df, y_val, models, n_bins = 15, n_boot = 1000)
-print_tables(scores)
-
-# ---- (3) MC null ECE ----
-# MC null ECE for the baselines. full_classifier is only used for its samplers + reassemble(), which are generic
-# bernoulli / categorical draws, so sampling the independent joint is the same as B1 / B4 .sample()
-for name in ["B1", "B4", "full classifier"]:
-    observed, null_eces, p_value = mc_null_ece(full_classifier, inf_df, y_val, *models[name], n_bins = 15)
-    plot_mc_null(observed, null_eces, p_value, n_bins = 15)
-
-# ---- (7) Appendix : AUROC / Brier sliced by range and angle ----
-
-for feature in SLICE_FEATURES:
-    slices = slice_metrics(full_classifier, inf_df, y_val, models, feature, n_bins = 8)
-    plot_slices(slices, feature)
+    results = {}
+    for branch in masks:
+        null = np.array(null_eces[branch])
+        # +1 so p is never exactly 0 with a finite number of sims
+        p_value = (1 + np.sum(null >= observed[branch])) / (1 + n_sims)
+        results[branch] = (observed[branch], null, p_value)
+    return results
 
 
-# ---- (9) C2ST : real vs synthetic discriminator, null from synthetic vs synthetic ----
-'''
-c2st_table, c2st_results = c2st_models(full_classifier, inf_df, y_val, models, n_null = 20)
-print(c2st_table)
-for name, (c2st, null_aucs, p_value) in c2st_results.items():
-    plot_c2st_null(c2st, null_aucs, p_value, name)
-    plot_c2st_importance(c2st, name)
-'''
-    #--------------------------------------------------------------------------------------------------------------------#
+# models : {name : (indep_preds, pair_preds)}, same format as score_models
+def ece_models(model : FullClassifier, X, labels, models : dict, n_bins : int = 15, n_sims : int = 1000, seed : int = 42):
+    results = {}
+    rows = []
+    for name, (i_preds, p_preds) in models.items():
+        results[name] = mc_null_ece_branches(model, X, labels, i_preds, p_preds, n_bins, n_sims, seed)
+
+        for branch, (observed, null, p_value) in results[name].items():
+            rows.append({
+                "model" : name,
+                "branch" : branch,
+                "ece" : observed,
+                "null_mean" : null.mean(),
+                "null_95" : np.quantile(null, 0.95),
+                "p_value" : p_value
+            })
+        print(f"MC null ECE {name} : pooled ece {results[name]['pooled'][0]:.4f}, p = {results[name]['pooled'][2]:.4f}")
+    return pl.DataFrame(rows), results
+
+
+# (11) Cached models : the full classifier and baselines in (indep_preds, pair_preds) format, no refitting
+# constant rate : per branch training detection rate, training pair class frequencies
+# mlp : per point P(detected), pairs as product of marginals (independence)
+
+def cached_models(model : FullClassifier, train_df, X, mlp_path : str = MLP_PATH):
+    indep_preds, pair_preds = model.predict_proba(X)
+    mlp = MDNClassifier.load(mlp_path)
+
+    return {
+        "constant rate" : constant_preds(train_df, indep_preds, pair_preds),
+        "mlp" : to_branch_preds(model, X, mlp.predict_proba(X), len(indep_preds), len(pair_preds)),
+        "full classifier" : (indep_preds, pair_preds)
+    }
+
+
+# (12) Paper table : one row per (model, branch), point estimates only (CIs stay in the long scores frame)
+
+TABLE_COLS = ["model", "branch", "brier", "noise_floor", "bss", "ece", "ece_null_p",
+              "brier_joint", "noise_floor_joint", "bss_joint", "auroc"]
+
+def detection_table(scores : pl.DataFrame, ece_table : pl.DataFrame):
+    wide = scores.pivot(on = "metric", index = ["model", "branch"], values = "value")
+    ece_wide = ece_table.select(["model", "branch", "ece", pl.col("p_value").alias("ece_null_p")])
+    return wide.join(ece_wide, on = ["model", "branch"], how = "left").select(TABLE_COLS)
+
+#--------------------------------------------------------------------------------------------------------------------#
+
+# Example usage (only when run directly, so importing this module doesn't refit / overwrite the cached baselines):
+if __name__ == "__main__":
+    # Example usage:
+
+    # ---- Setup : fit baselines B1, B4 and collect every model in (indep_preds, pair_preds) format ----
+    y_base = baseline_labels(y, t)
+    b1 = ConstantClassifier().fit(X, y_base)
+    b1.save("src/evaluation/baselines/models/constant.joblib")
+
+    # inner group split of the train set for early stopping, so the eval set stays held out
+    [X_b4, X_b4_val, y_b4, y_b4_val] = group_split(t, y_base, X)
+    b4 = MDNClassifier().fit(X_b4, y_b4, X_b4_val, y_b4_val)
+    b4.save("src/evaluation/baselines/models/MDN.joblib")
+
+    b1_indep_preds, b1_pair_preds = to_branch_preds(full_classifier, inf_df, b1.predict_proba(inf_df), len(indep_preds), len(pair_preds))
+    b4_indep_preds, b4_pair_preds = to_branch_preds(full_classifier, inf_df, b4.predict_proba(inf_df), len(indep_preds), len(pair_preds))
+
+    models = {
+        "constant rate" : constant_preds(train_df, indep_preds, pair_preds),
+        "B1" : (b1_indep_preds, b1_pair_preds),
+        "B4" : (b4_indep_preds, b4_pair_preds),
+        "full classifier" : (indep_preds, pair_preds)
+    }
+
+    # ---- (5), (6) Brier + Murphy decomposition, AUROC, per branch with scene bootstrap CIs ----
+    scores = score_models(full_classifier, inf_df, y_val, models, n_bins = 15, n_boot = 1000)
+    print_tables(scores)
+
+    # ---- (3) MC null ECE ----
+    # MC null ECE for the baselines. full_classifier is only used for its samplers + reassemble(), which are generic
+    # bernoulli / categorical draws, so sampling the independent joint is the same as B1 / B4 .sample()
+    for name in ["B1", "B4", "full classifier"]:
+        observed, null_eces, p_value = mc_null_ece(full_classifier, inf_df, y_val, *models[name], n_bins = 15)
+        plot_mc_null(observed, null_eces, p_value, n_bins = 15)
+
+    # ---- (7) Appendix : AUROC / Brier sliced by range and angle ----
+
+    for feature in SLICE_FEATURES:
+        slices = slice_metrics(full_classifier, inf_df, y_val, models, feature, n_bins = 8)
+        plot_slices(slices, feature)
+
+
+    # ---- (9) C2ST : real vs synthetic discriminator, null from synthetic vs synthetic ----
+    '''
+    c2st_table, c2st_results = c2st_models(full_classifier, inf_df, y_val, models, n_null = 20)
+    print(c2st_table)
+    for name, (c2st, null_aucs, p_value) in c2st_results.items():
+        plot_c2st_null(c2st, null_aucs, p_value, name)
+        plot_c2st_importance(c2st, name)
+    '''
+        #--------------------------------------------------------------------------------------------------------------------#
 
 

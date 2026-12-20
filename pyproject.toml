@@ -10,6 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
     "ipykernel>=7.4.0",
     "jupyter>=1.1.1",
+    "kaleido>=1.5.2",
     "lightgbm>=4.7.0.99",
     "matplotlib>=3.11.1",
     "nbstripout>=0.9.1",

@@ -1,7 +1,7 @@
 from src.data.load import load_pos, group_split
 from src.components.range.range import RangeModel
 from src.components.angular.quantization import AngleModel
-from src.components.base import Component
+from src.components.base import Component, describe_part
 from src.components.range.regime import GBM_PARAMS
 from src.geometry.jacobian import add_3d_position_error
 import polars as pl
@@ -13,9 +13,13 @@ train_df = pl.concat([X, y, t], how = "horizontal")
 val_df = pl.concat([X_val, y_val, t_val], how = "horizontal")
 
 class FullPositionModel(Component):
-    def __init__ (self, range_model = RangeModel(), angle_model = AngleModel()):
-        self.range_model = range_model
-        self.angle_model = angle_model
+    def __init__(self, range_model=None, angle_model=None):
+        self.range_model = range_model if range_model is not None else RangeModel()
+        self.angle_model = angle_model if angle_model is not None else AngleModel()
+
+    def describe(self):
+        # GBM params passed to fit go to the range regime classifier, which records them
+        return {"parts" : {"range_model" : describe_part(self.range_model), "angle_model" : describe_part(self.angle_model)}}
 
     def fit(self, train_df, val_df = None, params = GBM_PARAMS):
         y = train_df.select(["slip_v", "slip_u"])

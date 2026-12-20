@@ -1,7 +1,7 @@
 from src.data.load import load_pos, group_split
 from src.components.position import FullPositionModel
 from src.components.angular.quantization import AngleModel
-from src.evaluation.error_metrics import (scene_ids, tile_frame, to_draws, w1_null, plot_w1_null, score_models,
+from src.evaluation.suites.error_metrics import (scene_ids, tile_frame, to_draws, w1_null, plot_w1_null, score_models,
                                           print_table, slice_metrics, plot_slices, plot_marginals)
 import numpy as np
 import polars as pl
@@ -71,11 +71,12 @@ for axis, (_, label_col) in AXES.items():
 
     # ---- MC null W1 for the angle model ----
     observed, null, p_value = w1_null(y_true, models["angle model"])
-    plot_w1_null(observed, null, p_value, f"{axis} error", "deg")
+    plot_w1_null(observed, null, p_value, f"{axis} error", "deg").show()
 
-    plot_marginals(y_true, models, f"{axis} error marginal", f"{axis} error (deg)")
+    plot_marginals(y_true, models, f"{axis} error marginal", f"{axis} error (deg)").show()
 
     # ---- (6) W1 sliced by geometry and neighbor separation ----
     for feature in SLICE_FEATURES:
         slices = slice_metrics(X_val, y_true, models, feature, n_bins = 8)
-        plot_slices(slices, feature, f"{axis} error")
+        for fig in plot_slices(slices, feature, f"{axis} error").values():
+            fig.show()

@@ -1,4 +1,4 @@
-from src.components.base import Component
+from src.components.base import Component, describe_part
 from src.data.load import load_pos, group_split
 from src.data.features import PosFeature
 import polars as pl
@@ -13,6 +13,7 @@ SEED = 0
 REGION_NAMES = ["bulk", "sideband+", "sideband-", "far+", "far-", "near"]   # index = label 0..5
 FEATURES = [f.value for f in PosFeature]
 N_CLASSES = 6
+EARLY_STOPPING = 100
 
 GBM_PARAMS = {
     "objective": "multiclass",
@@ -88,8 +89,27 @@ class RegimeClassifier(Component):
             self.models = models
         self.bias = bias
 
+    def describe(self):
+        models = getattr(self, "models", None) or []
+        boosters = [describe_part(m) for m in models]
+        params = getattr(self, "params", None)
+        if params is None and boosters:
+            params = boosters[0].get("params")
+        out = {
+            "params" : params,
+            "settings" : {"n_models" : len(models), "fold_seed" : SEED, "group_cols" : GROUP_COLS,
+                          "regions" : REGION_NAMES, "features" : FEATURES,
+                          "early_stopping_rounds" : EARLY_STOPPING, "bias" : "cross fit on out of fold raw scores (fit_bias)"},
+        }
+        fitted = [b.get("fitted") for b in boosters if b.get("fitted")]
+        if fitted:
+            out["fitted"] = {"best_iteration" : [f["best_iteration"] for f in fitted],
+                             "bias" : getattr(self, "bias", None)}
+        return out
+
 
     def fit(self, train_df, val_df = None, params = GBM_PARAMS):
+        self.params = params
         n_models = len(self.models)
         tags = assign_folds(train_df.select(GROUP_COLS), n_models)
 
@@ -119,7 +139,7 @@ class RegimeClassifier(Component):
                             valid_sets = [dvalid],
                             valid_names = ["valid"],
                             callbacks=[lgb.log_evaluation(period=50),
-                                        lgb.early_stopping(stopping_rounds=100, verbose=True)])
+                                        lgb.early_stopping(stopping_rounds=EARLY_STOPPING, verbose=True)])
             print(model.best_iteration)
             out_of_fold[valid] = model.predict(X[valid], raw_score = True)
             models.append(model)

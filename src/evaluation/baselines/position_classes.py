@@ -1,4 +1,4 @@
-from src.components.base import Component
+from src.components.base import Component, describe_part
 from src.data.features import PosFeature
 import lightgbm as lgb
 import numpy as np
@@ -43,6 +43,15 @@ class QuantileErrorModel(Component):
         self.early_stopping = early_stopping
         self.models = []
         self.feature_names = [f.value for f in PosFeature]
+
+    def describe(self):
+        out = {"params" : self.params,
+               "settings" : {"taus" : self.taus, "num_boost_round" : self.num_boost_round,
+                             "early_stopping" : self.early_stopping, "features" : self.feature_names,
+                             "target" : f"log({ERROR_COL})"}}
+        if self.models:
+            out["fitted"] = {"best_iteration" : [describe_part(m)["fitted"]["best_iteration"] for m in self.models]}
+        return out
 
     # X : features DataFrame (needs PosFeature columns), y : ERROR_COL
     # X_val / y_val : optional held out set for early stopping, otherwise num_boost_round for every level

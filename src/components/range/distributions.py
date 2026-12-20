@@ -1,4 +1,4 @@
-from src.components.base import Component
+from src.components.base import Component, describe_part
 from src.data.load import load_pos, group_split
 from src.components.range.jitter import jitter
 from sklearn.linear_model import LinearRegression
@@ -7,6 +7,8 @@ import polars as pl
 
 
 REGION_NAMES = ["bulk", "sideband+", "sideband-", "far+", "far-", "near"]   # index = label 0..5
+MASK_MAX_RANGE = 110       # BulkModel drops rows below this bistatic range ...
+MASK_MAX_ERROR = 0.03      # ... whose |range error| is below this
 
 
 def label_regime(errors):
@@ -47,13 +49,22 @@ class BulkModel(Component):
     def __init__ (self):
         self.model = LinearRegression()
 
+    def describe(self):
+        dist = getattr(self, "distribution", None)
+        out = {"settings" : {"regression" : describe_part(self.model), "feature" : "bistatic_range_m",
+                             "train_mask" : {"drop_below_range_m" : MASK_MAX_RANGE, "and_abs_error_below_m" : MASK_MAX_ERROR},
+                             "sampling" : "linear prediction + resampled residual"}}
+        if dist is not None:
+            out["fitted"] = {"n_residuals" : dist.height}
+        return out
+
     def fit(self, X, y):
         # Fit the model
         X = X.select("bistatic_range_m")
         y = y["range_error_m"]
 
         #some weird mask that interferes with training
-        mask = ~((X[:, 0] < 110) & (np.abs(y) < 0.03))
+        mask = ~((X[:, 0] < MASK_MAX_RANGE) & (np.abs(y) < MASK_MAX_ERROR))
         X = X.filter(mask)
         y = y.filter(mask)
 
@@ -84,6 +95,14 @@ class BulkModel(Component):
 class NonBulkModel(Component):
     def __init__ (self, distributions = None):
         self.distributions = distributions
+
+    def describe(self):
+        out = {"settings" : {"regions" : REGION_NAMES[1:],
+                             "sampling" : "empirical resampling per region + jitter (src/components/range/jitter.py), "
+                                          "far+ resampled within nn_norm_range_sep quintiles"}}
+        if self.distributions is not None:
+            out["fitted"] = {"rows_per_region" : {r : d.height for r, d in zip(REGION_NAMES[1:], self.distributions)}}
+        return out
 
     def fit(self, X, y, regions = REGION_NAMES[1:]):
         df = pl.concat([X,y], how = "horizontal")

@@ -51,9 +51,12 @@ def combine(target: pl.DataFrame, detect : pl.DataFrame, error: pl.DataFrame, sn
 
     return combined
 
-def group_split(tags, labels, features, return_tags = False):
+TEST_SIZE = 0.2     # defaults that produced the split the saved models were trained on
+SPLIT_SEED = 42
+
+def group_split(tags, labels, features, return_tags = False, test_size : float = TEST_SIZE, random_state : int = SPLIT_SEED):
     groups = tags.select(pl.struct(["scenario_id", "drop_id"]).hash()).to_series().to_numpy()
-    gss = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42)
+    gss = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=random_state)
     train_idx, val_idx = next(gss.split(features, labels, groups=groups))
     gss_split = [features[train_idx], features[val_idx], labels[train_idx], labels[val_idx]]
     if return_tags:

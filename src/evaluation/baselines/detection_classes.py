@@ -1,4 +1,4 @@
-from src.components.base import Component
+from src.components.base import Component, describe_part
 from src.data.features import IndepFeature
 import numpy as np
 import polars as pl
@@ -20,6 +20,11 @@ class ConstantClassifier(Component):
         self.mean = mean
         self.cov = cov
         self.error_cols = error_cols if error_cols is not None else []
+
+    def describe(self):
+        return {"settings" : {"error_cols" : self.error_cols,
+                              "sampling" : "Bernoulli(rate), errors ~ multivariate normal(mean, cov) of detected rows"},
+                "fitted" : {"rate" : self.rate, "mean" : self.mean}}
 
     def fit(self, X, y, X_val = None, y_val = None, params = None, callbacks = None):
         self.rate = y["detected"].mean()
@@ -70,6 +75,12 @@ class MDNClassifier(Component):
         self.model = None
         self.feature_names = [f.value for f in IndepFeature]
 
+    def describe(self):
+        out = {"params" : self.params, "settings" : {"features" : self.feature_names}}
+        if self.model is not None:
+            out["fitted"] = {"pipeline" : describe_part(self.model)}
+        return out
+
     # X : features DataFrame (needs IndepFeature columns), y : "detected"
     # X_val / y_val unused, sklearn early stopping uses its own split of X
     def fit(self, X, y, X_val = None, y_val = None, params = None, callbacks = None):
@@ -93,55 +104,3 @@ class MDNClassifier(Component):
         X = np.asarray(X)
         detected = rng.uniform(size = X.shape) < X
         return pl.DataFrame({"detected" : detected})
-
-
-
-#====================================B5 : Split MDN (indep + mutual pairs)=======================#
-# Same indep / mutual split as FullClassifier : MDNClassifier on non mutual points, and this pair net on mutual pairs
-# sklearn MLP with a 4 way softmax over the joint (0 neither, 1 only b, 2 only a, 3 both)
-# Use as FullClassifier(models = [MDNClassifier(), PairMDNClassifier()], params = [MDN_PARAMS, PAIR_MDN_PARAMS], callbacks = [None, None])
-
-PAIR_MDN_PARAMS = {
-    "hidden_layer_sizes" : (64, 64),
-    "activation" : "tanh",
-    "learning_rate_init" : 1e-3,
-    "batch_size" : 512,
-    "max_iter" : 200,
-    "early_stopping" : True,      # holds out validation_fraction of the train rows (random, not grouped)
-    "validation_fraction" : 0.1,
-    "n_iter_no_change" : 20,
-    "random_state" : 42,
-}
-
-
-class PairMDNClassifier(Component):
-    def __init__(self, params = PAIR_MDN_PARAMS):
-        self.params = params
-        self.model = None
-
-    # X : pair features DataFrame (FEATURE_COLS + SHARED_FEATURES), y : "score" = 2a + b
-    # X_val / y_val unused, sklearn early stopping uses its own split of X
-    def fit(self, X, y, X_val = None, y_val = None, params = None, callbacks = None):
-        if params is not None:
-            self.params = params
-
-        # standardize, mean impute + missing indicator for any column with nulls
-        self.model = make_pipeline(
-            SimpleImputer(add_indicator = True),
-            StandardScaler(),
-            MLPClassifier(**self.params)
-        )
-        self.model.fit(X.to_numpy().astype(float), y["score"].to_numpy().astype(int))
-        return self
-
-    def predict_proba(self, X):
-        return self.model.predict_proba(X.to_numpy().astype(float))
-
-    # Same output format as PairClassifier.sample, so FullClassifier.reassemble works unchanged
-    def sample(self, X, rng):
-        X = np.asarray(X)
-        score = (X.cumsum(axis = 1) > rng.uniform(size = (len(X), 1))).argmax(axis = 1)
-        return pl.DataFrame({
-            "a_detected" : np.isin(score, [2, 3]),
-            "b_detected" : np.isin(score, [1, 3])
-        })

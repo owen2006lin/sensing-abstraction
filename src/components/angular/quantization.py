@@ -1,4 +1,5 @@
 from src.components.angular.slip import SlipModel
+from src.components.base import describe_part
 from src.feature_building.quantization import inv_uv
 from src.data.load import load_pos, group_split
 import polars as pl
@@ -13,6 +14,9 @@ class AngleModel():
             self.slip_model = SlipModel()
         else:
             self.slip_model = model
+
+    def describe(self):
+        return {"settings" : {"ngrid" : NGRID}, "parts" : {"slip_model" : describe_part(self.slip_model)}}
 
     def fit(self, X, y, print_params = False):
         self.slip_model.fit(X, y, print_params)

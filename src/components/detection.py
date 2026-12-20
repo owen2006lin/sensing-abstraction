@@ -1,5 +1,5 @@
 from src.data.load import load_indep, load_pairs, group_split, tt_split, FEATURE_COLS, SHARED_FEATURES
-from src.components.base import Component
+from src.components.base import Component, describe_part, describe_callback
 from src.feature_building.feature_selector import indep_mutual_split, process_pair_features, process_pair_inference
 import lightgbm as lgb
 import numpy as np
@@ -61,6 +61,12 @@ class IndepClassifier(Component):
         self.params = params
         self.model = model
 
+    def describe(self):
+        out = {"params" : getattr(self, "params", None)}
+        if getattr(self, "model", None) is not None:
+            out["fitted"] = describe_part(self.model).get("fitted")
+        return out
+
     def fit(self, X, y, X_val = None , y_val = None, params = None, callbacks = None):
         if params is not None:
             self.params = params
@@ -104,6 +110,12 @@ class PairClassifier(Component):
     def __init__(self, model = None, params = PAIR_PARAMS):
             self.params = params
             self.model = model
+
+    def describe(self):
+        out = {"params" : getattr(self, "params", None)}
+        if getattr(self, "model", None) is not None:
+            out["fitted"] = describe_part(self.model).get("fitted")
+        return out
     
     def fit(self, X, y, X_val = None , y_val = None, params = None, callbacks = None):
         if params is not None:
@@ -163,6 +175,17 @@ class FullClassifier(Component):
         self.pair_callbacks = callbacks[1]
         self.indep_params = params[0]
         self.pair_params = params[1]
+
+    def describe(self):
+        # params live on the two parts (fit passes indep_params / pair_params down to them)
+        return {
+            "settings" : {
+                "match_cols" : MATCH_COLS,
+                "indep_callbacks" : [describe_callback(cb) for cb in getattr(self, "indep_callbacks", None) or []],
+                "pair_callbacks" : [describe_callback(cb) for cb in getattr(self, "pair_callbacks", None) or []],
+            },
+            "parts" : {"indep_model" : describe_part(self.indep_model), "pair_model" : describe_part(self.pair_model)},
+        }
 
     def fit(self, train_df, val_df, params = None, callbacks = None):
         if params is not None:

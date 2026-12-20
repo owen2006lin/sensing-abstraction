@@ -10,7 +10,7 @@ inference time:
 2. use bulk / nonbulk models to sample range error
 3. stitch back together
 '''
-from src.components.base import Component
+from src.components.base import Component, describe_part
 from src.components.range.regime import RegimeClassifier, GBM_PARAMS
 from src.components.range.distributions import BulkModel, NonBulkModel, label_regime
 from src.data.load import load_pos, group_split
@@ -25,6 +25,14 @@ class RangeModel(Component):
         self.class_model = class_model
         self.bulk_model = bulk_model
         self.non_bulk_model = non_bulk_model
+
+    def describe(self):
+        return {
+            "settings" : {"regions" : "label_regime in src/components/range/distributions.py",
+                          "bulk_features" : ["bistatic_range_m", "nn_norm_range_sep"]},
+            "parts" : {"class_model" : describe_part(self.class_model), "bulk_model" : describe_part(self.bulk_model),
+                       "non_bulk_model" : describe_part(self.non_bulk_model)},
+        }
 
     def fit(self, train_df, val_df = None, params = GBM_PARAMS):
         out_of_fold, oof_cal, b_final, models = self.class_model.fit(train_df, val_df, params)
