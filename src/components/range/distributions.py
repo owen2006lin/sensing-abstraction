@@ -144,7 +144,7 @@ class NonBulkModel(Component):
                 error = rng.choice(quintile_df["range_error_m"].to_numpy().ravel())
             else:
                 error = rng.choice(distr["range_error_m"].to_numpy().ravel())
-                error = jitter(error, type)
+                error = jitter(error, type, rng)
             ret.append(error)
         ret = pl.DataFrame({"sampled_error" : ret})
 

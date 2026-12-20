@@ -1,7 +1,6 @@
 import numpy as np
 
-def jitter(error, type):
-    rng = np.random.default_rng()
+def jitter(error, type, rng):
     match type:
         #sideband+
         case 1:

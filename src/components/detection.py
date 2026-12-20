@@ -18,10 +18,12 @@ INDEP_PARAMS = {
     "lambda_l2": 1.0,
     "verbosity": -1,
     "seed": 42,
+    "num_boost_round": 5000,        # upper bound only, early stopping (CALLBACKS) picks the round
 
-    #Use cuda to speed up (can ignore if on CPU)
-    'device': 'cuda',       
-    'gpu_use_dp': False,
+    # CPU + deterministic so retraining reproduces the same model (cuda was faster but not reproducible)
+    "device": "cpu",
+    "deterministic": True,
+    "force_row_wise": True,
 }
 
 PAIR_PARAMS = {
@@ -37,10 +39,12 @@ PAIR_PARAMS = {
     "lambda_l2": 1.0,
     "verbosity": -1,
     "seed": 42,
+    "num_boost_round": 5000,        # upper bound only, early stopping (CALLBACKS) picks the round
 
-    #Use cuda to speed up (can ignore if on CPU)
-    'device': 'cuda',       
-    'gpu_use_dp': False,
+    # CPU + deterministic so retraining reproduces the same model (cuda was faster but not reproducible)
+    "device": "cpu",
+    "deterministic": True,
+    "force_row_wise": True,
 }
 
 MATCH_COLS = [
