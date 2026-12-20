@@ -23,3 +23,28 @@ err_train = y["position_error_3d_m"].to_numpy().ravel()
 
 names = ["train 3d error", "train (predicted) 3d error", "val 3d error", "val (predicted) 3d error"]
 plot_hist([err_train, pred_err_train, err_val, pred_err_val], names)
+
+plot_hist([train_df["range_error_m"]], ["range_error"])
+
+
+# bulk range error vs bistatic range
+from src.components.range.distributions import label_regime
+import plotly.graph_objects as go
+
+bulk_df = (train_df
+           .with_columns(label_regime(train_df).select(["region", "region_txt"]))
+           .filter(pl.col("region_txt") == "bulk"))
+
+fig = go.Figure(go.Scattergl(
+    x = bulk_df["bistatic_range_m"],
+    y = bulk_df["range_error_m"],
+    mode = "markers",
+    marker = dict(size = 3, opacity = 0.4),
+    name = "bulk"
+))
+fig.update_layout(
+    xaxis_title="bistatic range (m)",
+    yaxis_title="range error (m)",
+    title="bulk range error vs bistatic range (train)"
+)
+fig.show()
