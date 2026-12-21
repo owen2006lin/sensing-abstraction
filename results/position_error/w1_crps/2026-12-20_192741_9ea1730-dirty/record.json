@@ -1,0 +1,10 @@
+{
+  "suite": "position_error",
+  "test": "w1_crps",
+  "run_id": "2026-12-20_192741_9ea1730-dirty",
+  "started": "2026-12-20T19:24:45",
+  "created": "2026-12-20T19:27:41",
+  "previous_run": null,
+  "rerun_of": null,
+  "fingerprint": "38b12764429516530e8eacf235c1801a558f119187fdc38190f9db4c18f5da45"
+}

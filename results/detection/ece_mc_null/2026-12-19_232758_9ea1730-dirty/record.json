@@ -1,0 +1,10 @@
+{
+  "suite": "detection",
+  "test": "ece_mc_null",
+  "run_id": "2026-12-19_232758_9ea1730-dirty",
+  "started": "2026-12-19T23:26:58",
+  "created": "2026-12-19T23:27:58",
+  "previous_run": "2026-12-19_212953_9ea1730-dirty",
+  "rerun_of": null,
+  "fingerprint": "f61d5dd0a8828bd741aee23aec6538083f2b6bd08910e207ffedb175cc2595b4"
+}

@@ -1,0 +1,160 @@
+{
+  "scalars": [
+    {
+      "model": "climatology",
+      "metric": "auc",
+      "value": 0.8651656914573184
+    },
+    {
+      "model": "climatology",
+      "metric": "acc",
+      "value": 0.8029630451670181
+    },
+    {
+      "model": "climatology",
+      "metric": "null_mean",
+      "value": 0.5002990752704732
+    },
+    {
+      "model": "climatology",
+      "metric": "null_95",
+      "value": 0.5065971880679357
+    },
+    {
+      "model": "climatology",
+      "metric": "p_value",
+      "value": 0.047619047619047616
+    },
+    {
+      "model": "climatology",
+      "metric": "auc_minus_null_mean",
+      "value": 0.3648666161868451
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "auc",
+      "value": 0.5157665409523455
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "acc",
+      "value": 0.507934746421041
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "null_mean",
+      "value": 0.49894689773670997
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "null_95",
+      "value": 0.506371988275443
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "p_value",
+      "value": 0.047619047619047616
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "auc_minus_null_mean",
+      "value": 0.01681964321563556
+    },
+    {
+      "model": "position model",
+      "metric": "auc",
+      "value": 0.504189912227156
+    },
+    {
+      "model": "position model",
+      "metric": "acc",
+      "value": 0.5016091443790922
+    },
+    {
+      "model": "position model",
+      "metric": "null_mean",
+      "value": 0.5007323192860584
+    },
+    {
+      "model": "position model",
+      "metric": "null_95",
+      "value": 0.5035723656092977
+    },
+    {
+      "model": "position model",
+      "metric": "p_value",
+      "value": 0.09523809523809523
+    },
+    {
+      "model": "position model",
+      "metric": "auc_minus_null_mean",
+      "value": 0.003457592941097598
+    }
+  ],
+  "notes": [
+    "C2ST p value at its floor 1/(20 + 1) = 0.0476 for: climatology, direct (B2).",
+    "climatology: null AUCs range 0.4922 to 0.5094, observed AUC 0.8652; top features by gain: bistatic_range_m (1.45e+04), err_3d (1.26e+04), abs_frac_v (1.22e+04).",
+    "direct (B2): null AUCs range 0.4915 to 0.5080, observed AUC 0.5158; top features by gain: err_3d (4.3e+03), nn_norm_range_sep (958), nn_norm_ang_sep (847).",
+    "position model: null AUCs range 0.4976 to 0.5049, observed AUC 0.5042; top features by gain: err_3d (2.63e+03), nn_norm_range_sep (822), nn_norm_ang_sep (816).",
+    "Run from a working tree with uncommitted changes (spec.json environment.git lists the changed files)."
+  ],
+  "tables": {
+    "c2st": {
+      "path": "tables/c2st.csv",
+      "rows": 3,
+      "columns": [
+        "model",
+        "auc",
+        "acc",
+        "null_mean",
+        "null_95",
+        "p_value",
+        "auc_minus_null_mean"
+      ]
+    },
+    "c2st_null_aucs": {
+      "path": "tables/c2st_null_aucs.csv",
+      "rows": 60,
+      "columns": [
+        "model",
+        "null_index",
+        "auc"
+      ]
+    },
+    "c2st_importance": {
+      "path": "tables/c2st_importance.csv",
+      "rows": 75,
+      "columns": [
+        "model",
+        "feature",
+        "gain"
+      ]
+    }
+  },
+  "figures": {
+    "c2st_null_climatology": {
+      "path": "figures/c2st_null_climatology.png",
+      "caption": "Out of fold AUC of real vs climatology (draw column 0) against 20 AUCs of climatology's own draw pairs"
+    },
+    "c2st_importance_climatology": {
+      "path": "figures/c2st_importance_climatology.png",
+      "caption": "Top 15 features by gain of the real vs climatology discriminator, mean over 5 folds"
+    },
+    "c2st_null_direct_b2": {
+      "path": "figures/c2st_null_direct_b2.png",
+      "caption": "Out of fold AUC of real vs direct (B2) (draw column 0) against 20 AUCs of direct (B2)'s own draw pairs"
+    },
+    "c2st_importance_direct_b2": {
+      "path": "figures/c2st_importance_direct_b2.png",
+      "caption": "Top 15 features by gain of the real vs direct (B2) discriminator, mean over 5 folds"
+    },
+    "c2st_null_position_model": {
+      "path": "figures/c2st_null_position_model.png",
+      "caption": "Out of fold AUC of real vs position model (draw column 0) against 20 AUCs of position model's own draw pairs"
+    },
+    "c2st_importance_position_model": {
+      "path": "figures/c2st_importance_position_model.png",
+      "caption": "Top 15 features by gain of the real vs position model discriminator, mean over 5 folds"
+    }
+  }
+}

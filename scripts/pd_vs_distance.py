@@ -1,6 +1,6 @@
 from src.data.load import load_class, group_split, load_raw, KEYS
 from src.components.detection import FullClassifier
-from src.evaluation.suites.detection_tests import MODEL_PATH, cached_models, marginal_preds
+from src.evaluation.suites.detection_tests import MODEL_PATH, DETECTION_CACHE_PATH, cached_models, marginal_preds
 from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
@@ -22,7 +22,7 @@ STYLES = {
     "ISAC (truth)"    : dict(color = "#0b0b0b", lw = 2.0, ls = "-", marker = "o", ms = 4),
     "full classifier" : dict(color = "#2a78d6", lw = 2.0, ls = "-"),
     "MLP"             : dict(color = "#eb6834", lw = 2.0, ls = "--"),
-    "constant rate"   : dict(color = "#1baf7a", lw = 2.0, ls = ":"),
+    "constant"        : dict(color = "#1baf7a", lw = 2.0, ls = ":"),
 }
 RENAME = {"mlp" : "MLP"}
 
@@ -33,10 +33,9 @@ def wilson(k, n, z = Z):
     return centre - half, centre + half
 
 # ---- Setup : same held out group split as training ----
-tags, labels, features = load_class()
+tags, labels, features = load_class(path = DETECTION_CACHE_PATH)
 [X, X_val, y, y_val, t, t_val] = group_split(tags, labels, features, return_tags = True)
 
-train_df = pl.concat([X, y, t], how = "horizontal")
 inf_df = pl.concat([X_val, t_val], how = "horizontal")
 y_true = y_val.to_numpy().ravel()
 
@@ -55,7 +54,7 @@ n_scenarios = t_multi["scenario_id"].n_unique()
 print(f"Multi target subset : {n_elements} elements, {n_drops} drops, {n_scenarios} scenarios, Pd = {y_true[multi].mean():.3f}")
 
 full_classifier = FullClassifier.load(MODEL_PATH)
-models = cached_models(full_classifier, train_df, inf_df)
+models = cached_models(full_classifier, inf_df)
 
 # Per target marginal P(detected), on the same rows as y_true
 preds = {RENAME.get(name, name) : marginal_preds(full_classifier, inf_df, *p)[multi] for name, p in models.items()}

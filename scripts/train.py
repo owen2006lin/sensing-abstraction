@@ -8,6 +8,18 @@ Run from the repo root (data and model paths are relative):
     uv run python -m scripts.train --only detection
     uv run python -m scripts.train --rebuild-features   # first rebuild data/feature_cache from data/raw
     uv run python -m scripts.train --out models/retrain_x
+    uv run python -m scripts.train --only detection --cache-dir data/feature_cache_extreme/ --out models/extreme
+
+Feature ablation (detection only): --drop-features takes feature names or group names from FEATURE_GROUPS in
+src/data/features.py, and leaves them out of both the independent and the pair model:
+    uv run python -m scripts.train --only detection --cache-dir data/feature_cache_extreme/ \
+        --out models/extreme/no_snr_channel --drop-features snr_channel
+--keep-features is the opposite: every other feature is dropped (here the SNR / channel block alone):
+    uv run python -m scripts.train --only detection --cache-dir data/feature_cache_extreme/ \
+        --out models/extreme/snr_channel_only --keep-features snr_channel --indep-metric binary_logloss
+--indep-metric replaces the independent model's early stopping metrics (default auc and average_precision). With few
+inputs the ranking, and so AUC, settles within a few dozen trees, so AUC stopping halts while the probabilities are
+still squeezed towards the base rate; a proper score (binary_logloss) keeps going until they are calibrated
 """
 import argparse
 import json
@@ -19,8 +31,9 @@ from pathlib import Path
 import polars as pl
 
 from src.data.load import load_class, load_pos, group_split, TEST_SIZE, SPLIT_SEED, CACHE_PATH, CLASS_NAME, POS_NAME
-from src.components.detection import FullClassifier
+from src.components.detection import FullClassifier, INDEP_PARAMS, PAIR_PARAMS
 from src.components.position import FullPositionModel
+from src.data.features import expand_feature_names, complement_features
 from src.evaluation.record.describe import describe_data, describe_model, environment, file_hash, git_info, jsonable
 
 OUT_DIR = "models"
@@ -56,11 +69,12 @@ def split_for_training(tags, labels, features, test_size : float, seed : int):
 
 #=====================================Models=====================================#
 def train_detection(out_dir : Path, options) -> dict:
-    tags, labels, features = load_class()
+    tags, labels, features = load_class(path = options.cache_dir)
     fit_df, stopping_df, split_counts = split_for_training(tags, labels, features, options.test_size, options.seed)
 
     start = time.perf_counter()
-    model = FullClassifier()
+    indep_params = {**INDEP_PARAMS, "metric" : options.indep_metric} if options.indep_metric else INDEP_PARAMS
+    model = FullClassifier(params = [indep_params, PAIR_PARAMS], drop_features = options.drop_features)
     model.fit(fit_df, stopping_df)
     seconds = time.perf_counter() - start
 
@@ -68,15 +82,16 @@ def train_detection(out_dir : Path, options) -> dict:
     model.save(path)
     print(f"saved {path} ({seconds:.0f} s)")
     return {
-        "data" : {"file" : CACHE_PATH + CLASS_NAME, "sha256" : file_hash(CACHE_PATH + CLASS_NAME),
+        "data" : {"file" : options.cache_dir + CLASS_NAME, "sha256" : file_hash(options.cache_dir + CLASS_NAME),
                   "features" : list(features.columns), "splits" : split_counts},
+        "dropped_features" : options.drop_features,
         "model" : describe_model(model, path),
         "fit_seconds" : round(seconds, 1),
     }
 
 
 def train_position(out_dir : Path, options) -> dict:
-    tags, labels, features = load_pos()
+    tags, labels, features = load_pos(path = options.cache_dir)
     fit_df, stopping_df, split_counts = split_for_training(tags, labels, features, options.test_size, options.seed)
 
     start = time.perf_counter()
@@ -88,7 +103,7 @@ def train_position(out_dir : Path, options) -> dict:
     model.save(path)
     print(f"saved {path} ({seconds:.0f} s)")
     return {
-        "data" : {"file" : CACHE_PATH + POS_NAME, "sha256" : file_hash(CACHE_PATH + POS_NAME),
+        "data" : {"file" : options.cache_dir + POS_NAME, "sha256" : file_hash(options.cache_dir + POS_NAME),
                   "features" : list(features.columns), "splits" : split_counts},
         "model" : describe_model(model, path),
         "fit_seconds" : round(seconds, 1),
@@ -136,8 +151,15 @@ def write_manifest(out_dir : Path, manifest : dict):
 #   3. train the detection classifier, save it, add its entry to the manifest
 #   4. train the position model, save it, add its entry to the manifest
 #   5. write the manifest next to the models
-# --only trains just one of steps 3 / 4
+# --only trains just one of steps 3 / 4; --drop-features / --keep-features (detection only) leave features out of step 3
 def main(options):
+    options.cache_dir = options.cache_dir.rstrip("/") + "/"
+    if options.keep_features:
+        options.drop_features = complement_features(options.keep_features)
+    else:
+        options.drop_features = expand_feature_names(options.drop_features)
+    if (options.drop_features or options.indep_metric) and options.only != "detection":
+        raise SystemExit("--drop-features, --keep-features and --indep-metric apply to the detection model only, pass --only detection")
     out_dir = Path(options.out)
     out_dir.mkdir(parents = True, exist_ok = True)
 
@@ -160,6 +182,14 @@ def parse_options():
     parser.add_argument("--only", choices = list(TRAINERS), help = "train just one of the models")
     parser.add_argument("--rebuild-features", action = "store_true",
                         help = "rebuild data/feature_cache from data/raw first (scripts/build_dataset.py)")
+    parser.add_argument("--cache-dir", default = CACHE_PATH, help = "feature cache to train from (default data/feature_cache/)")
+    feature_choice = parser.add_mutually_exclusive_group()
+    feature_choice.add_argument("--drop-features", nargs = "+", default = [],
+                                help = "detection only: feature or group names (snr_channel, nn_distance) left out of both models")
+    feature_choice.add_argument("--keep-features", nargs = "+", default = [],
+                                help = "detection only: the only feature or group names both models see, e.g. snr_channel")
+    parser.add_argument("--indep-metric", nargs = "+",
+                        help = "detection only: early stopping metrics of the independent model (default auc average_precision)")
     parser.add_argument("--test-size", type = float, default = TEST_SIZE)
     parser.add_argument("--seed", type = int, default = SPLIT_SEED)
     return parser.parse_args()

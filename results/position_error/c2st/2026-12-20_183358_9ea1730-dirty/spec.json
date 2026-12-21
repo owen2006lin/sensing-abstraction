@@ -1,0 +1,555 @@
+{
+  "settings": {
+    "n_draws": 41,
+    "n_null": 20,
+    "n_folds": 5,
+    "folds": "GroupKFold by (scenario_id, drop_id)",
+    "num_boost_round": 200,
+    "c2st_params": {
+      "objective": "binary",
+      "metric": "auc",
+      "learning_rate": 0.05,
+      "num_leaves": 31,
+      "min_data_in_leaf": 50,
+      "feature_fraction": 0.8,
+      "bagging_fraction": 0.8,
+      "bagging_freq": 1,
+      "lambda_l2": 1.0,
+      "verbosity": -1,
+      "seed": 42,
+      "device": "cpu",
+      "num_threads": 6
+    },
+    "features": [
+      "bistatic_range_m",
+      "abs_bistatic_doppler_hz",
+      "log_R",
+      "rx_elevation_deg",
+      "rx_azimuth_deg",
+      "az_off_boresight",
+      "frac_u",
+      "frac_v",
+      "abs_frac_u",
+      "abs_frac_v",
+      "u_true",
+      "v_true",
+      "n_mpc",
+      "rss_max",
+      "rss_total_db",
+      "k_factor_db",
+      "dom_excess_delay",
+      "rms_delay_spread",
+      "aoa_spread_w",
+      "zoa_spread_w",
+      "first_rss_minus_dom",
+      "n_targets",
+      "nn_norm_range_sep",
+      "nn_norm_ang_sep",
+      "err_3d"
+    ],
+    "observed": "real vs draw column 0",
+    "null": "draw column 2k + 1 vs 2k + 2, k = 0 .. N_NULL - 1",
+    "null_p": "one sided (null AUC >= observed AUC)",
+    "null_p_floor": 0.047619047619047616,
+    "draw_seed": 42,
+    "draw_order": [
+      "climatology",
+      "direct (B2)",
+      "position model"
+    ]
+  },
+  "data": {
+    "train": {
+      "rows": 36042,
+      "n_scenarios": 5,
+      "n_drops": 17910,
+      "targets_per_drop": {
+        "1": 9248,
+        "2": 3076,
+        "3": 2683,
+        "4": 1922,
+        "5": 981
+      },
+      "role": "climatology resamples its errors"
+    },
+    "test": {
+      "rows": 9011,
+      "n_scenarios": 5,
+      "n_drops": 4478,
+      "targets_per_drop": {
+        "1": 2295,
+        "2": 792,
+        "3": 679,
+        "4": 465,
+        "5": 247
+      },
+      "role": "real rows of every C2ST",
+      "n_null_nn_norm_range_sep": 1927
+    }
+  },
+  "models": {
+    "climatology": {
+      "role": "training side 3D errors resampled with replacement, no features"
+    },
+    "direct (B2)": {
+      "class": "src.evaluation.baselines.position_classes.QuantileErrorModel",
+      "params": {
+        "objective": "quantile",
+        "metric": "quantile",
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_data_in_leaf": 100,
+        "feature_fraction": 0.8,
+        "bagging_fraction": 0.8,
+        "bagging_freq": 1,
+        "lambda_l2": 1.0,
+        "verbosity": -1,
+        "seed": 42,
+        "device": "cpu",
+        "num_threads": 6
+      },
+      "settings": {
+        "taus": [
+          0.005,
+          0.01,
+          0.025,
+          0.05,
+          0.1,
+          0.15,
+          0.2,
+          0.25,
+          0.3,
+          0.35,
+          0.4,
+          0.45,
+          0.5,
+          0.55,
+          0.6,
+          0.65,
+          0.7,
+          0.75,
+          0.8,
+          0.85,
+          0.9,
+          0.95,
+          0.975,
+          0.99,
+          0.995
+        ],
+        "num_boost_round": 1000,
+        "early_stopping": 50,
+        "features": [
+          "bistatic_range_m",
+          "abs_bistatic_doppler_hz",
+          "log_R",
+          "rx_elevation_deg",
+          "rx_azimuth_deg",
+          "az_off_boresight",
+          "frac_u",
+          "frac_v",
+          "abs_frac_u",
+          "abs_frac_v",
+          "u_true",
+          "v_true",
+          "n_mpc",
+          "rss_max",
+          "rss_total_db",
+          "k_factor_db",
+          "dom_excess_delay",
+          "rms_delay_spread",
+          "aoa_spread_w",
+          "zoa_spread_w",
+          "first_rss_minus_dom",
+          "n_targets",
+          "nn_norm_range_sep",
+          "nn_norm_ang_sep"
+        ],
+        "target": "log(position_error_3d_m)"
+      },
+      "fitted": {
+        "best_iteration": [
+          1000,
+          999,
+          999,
+          999,
+          999,
+          1000,
+          997,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          999,
+          1000,
+          1000,
+          1000,
+          999,
+          999,
+          1000,
+          999,
+          994,
+          999,
+          953,
+          602
+        ]
+      },
+      "path": "src/evaluation/baselines/models/quantile.joblib",
+      "sha256": "fffb238685bd2c5f7887397fe8603bde9d0a161fbc3b845129716a23cbba1b00",
+      "modified": "2026-12-19T18:35:11",
+      "role": "quantile GBM straight from features to 3D error, tails clamped to [0.005, 0.995]"
+    },
+    "position model": {
+      "class": "src.components.position.FullPositionModel",
+      "parts": {
+        "range_model": {
+          "class": "src.components.range.range.RangeModel",
+          "settings": {
+            "regions": "label_regime in src/components/range/distributions.py",
+            "bulk_features": [
+              "bistatic_range_m",
+              "nn_norm_range_sep"
+            ]
+          },
+          "parts": {
+            "class_model": {
+              "class": "src.components.range.regime.RegimeClassifier",
+              "params": {
+                "objective": "multiclass",
+                "num_class": 6,
+                "metric": "multi_logloss",
+                "n_estimators": 500,
+                "learning_rate": 0.05,
+                "num_leaves": 31,
+                "max_depth": 4,
+                "min_data_in_leaf": 200,
+                "feature_fraction": 1.0,
+                "bagging_fraction": 1.0,
+                "bagging_freq": 0,
+                "lambda_l2": 1.0,
+                "max_bin": 255,
+                "verbosity": -1,
+                "seed": 42,
+                "device": "cpu",
+                "deterministic": true,
+                "force_row_wise": true
+              },
+              "settings": {
+                "n_models": 5,
+                "fold_seed": 0,
+                "group_cols": [
+                  "scenario_id",
+                  "drop_id"
+                ],
+                "regions": [
+                  "bulk",
+                  "sideband+",
+                  "sideband-",
+                  "far+",
+                  "far-",
+                  "near"
+                ],
+                "features": [
+                  "bistatic_range_m",
+                  "abs_bistatic_doppler_hz",
+                  "log_R",
+                  "rx_elevation_deg",
+                  "rx_azimuth_deg",
+                  "az_off_boresight",
+                  "frac_u",
+                  "frac_v",
+                  "abs_frac_u",
+                  "abs_frac_v",
+                  "u_true",
+                  "v_true",
+                  "n_mpc",
+                  "rss_max",
+                  "rss_total_db",
+                  "k_factor_db",
+                  "dom_excess_delay",
+                  "rms_delay_spread",
+                  "aoa_spread_w",
+                  "zoa_spread_w",
+                  "first_rss_minus_dom",
+                  "n_targets",
+                  "nn_norm_range_sep",
+                  "nn_norm_ang_sep"
+                ],
+                "early_stopping_rounds": 100,
+                "bias": "cross fit on out of fold raw scores (fit_bias)"
+              },
+              "fitted": {
+                "best_iteration": [
+                  100,
+                  92,
+                  98,
+                  99,
+                  118
+                ],
+                "bias": [
+                  0.0,
+                  0.049711536869046904,
+                  0.06586102748428427,
+                  0.028287388808380214,
+                  0.4717936840023404,
+                  0.10809125455289406
+                ]
+              }
+            },
+            "bulk_model": {
+              "class": "src.components.range.distributions.BulkModel",
+              "settings": {
+                "regression": {
+                  "class": "sklearn.linear_model._base.LinearRegression",
+                  "params": {
+                    "copy_X": true,
+                    "fit_intercept": true,
+                    "n_jobs": null,
+                    "positive": false,
+                    "tol": 1e-06
+                  },
+                  "fitted": {
+                    "coef_": [
+                      -0.00014249819804866597
+                    ],
+                    "intercept_": 0.22829360757736758,
+                    "n_features_in_": 1
+                  }
+                },
+                "feature": "bistatic_range_m",
+                "train_mask": {
+                  "drop_below_range_m": 110,
+                  "and_abs_error_below_m": 0.03
+                },
+                "sampling": "linear prediction + resampled residual"
+              },
+              "fitted": {
+                "n_residuals": 27513
+              }
+            },
+            "non_bulk_model": {
+              "class": "src.components.range.distributions.NonBulkModel",
+              "settings": {
+                "regions": [
+                  "sideband+",
+                  "sideband-",
+                  "far+",
+                  "far-",
+                  "near"
+                ],
+                "sampling": "empirical resampling per region + jitter (src/components/range/jitter.py), far+ resampled within nn_norm_range_sep quintiles"
+              },
+              "fitted": {
+                "rows_per_region": {
+                  "sideband+": 182,
+                  "sideband-": 188,
+                  "far+": 673,
+                  "far-": 19,
+                  "near": 119
+                }
+              }
+            }
+          }
+        },
+        "angle_model": {
+          "class": "src.components.angular.quantization.AngleModel",
+          "settings": {
+            "ngrid": 32.0
+          },
+          "parts": {
+            "slip_model": {
+              "class": "src.components.angular.slip.SlipModel",
+              "settings": {
+                "model": {
+                  "class": "sklearn.linear_model._logistic.LogisticRegression",
+                  "params": {
+                    "C": 10,
+                    "class_weight": null,
+                    "dual": false,
+                    "fit_intercept": true,
+                    "intercept_scaling": 1,
+                    "l1_ratio": 0.0,
+                    "max_iter": 1000,
+                    "n_jobs": null,
+                    "penalty": "deprecated",
+                    "random_state": null,
+                    "solver": "lbfgs",
+                    "tol": 0.0001,
+                    "verbose": 0,
+                    "warm_start": false
+                  },
+                  "fitted": {
+                    "coef_": [
+                      [
+                        -1.222995839506298,
+                        2.449992456219267,
+                        -0.08677202528796167
+                      ]
+                    ],
+                    "intercept_": [
+                      -16.987952577592456
+                    ],
+                    "classes_": [
+                      false,
+                      true
+                    ],
+                    "n_features_in_": 3
+                  }
+                },
+                "ngrid": 32.0,
+                "edge_min": 0.001,
+                "close_scale": 5.0,
+                "p_towards_edge": 0.935
+              },
+              "parts": {
+                "mag_model": {
+                  "class": "src.components.angular.slip.SlipMagModel",
+                  "settings": {
+                    "features": [
+                      "log_R",
+                      "rss_max"
+                    ],
+                    "values": [
+                      1,
+                      2,
+                      3,
+                      4
+                    ],
+                    "model": {
+                      "class": "sklearn.pipeline.Pipeline",
+                      "steps": {
+                        "standardscaler": {
+                          "class": "sklearn.preprocessing._data.StandardScaler",
+                          "params": {
+                            "copy": true,
+                            "with_mean": true,
+                            "with_std": true
+                          },
+                          "fitted": {
+                            "n_features_in_": 2
+                          }
+                        },
+                        "logisticregression": {
+                          "class": "sklearn.linear_model._logistic.LogisticRegression",
+                          "params": {
+                            "C": 1.0,
+                            "class_weight": null,
+                            "dual": false,
+                            "fit_intercept": true,
+                            "intercept_scaling": 1,
+                            "l1_ratio": 0.0,
+                            "max_iter": 1000,
+                            "n_jobs": null,
+                            "penalty": "deprecated",
+                            "random_state": null,
+                            "solver": "lbfgs",
+                            "tol": 0.0001,
+                            "verbose": 0,
+                            "warm_start": false
+                          },
+                          "fitted": {
+                            "coef_": [
+                              [
+                                0.36190287206884036,
+                                -0.5300357026542272
+                              ],
+                              [
+                                0.11545386666438966,
+                                -0.008755801588378225
+                              ],
+                              [
+                                0.056960864118958,
+                                0.22495880489891873
+                              ],
+                              [
+                                -0.5343176028521867,
+                                0.31383269934368946
+                              ]
+                            ],
+                            "intercept_": [
+                              3.733273896670222,
+                              0.38541701977239257,
+                              -1.252696511310934,
+                              -2.865994405131566
+                            ],
+                            "classes_": [
+                              1,
+                              2,
+                              3,
+                              4
+                            ],
+                            "n_features_in_": 2
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "path": "models/position_model.joblib",
+      "sha256": "b732d71b22d5279efc133ec6e10059a9892677cd709a3c21e669cbc2b1922415",
+      "modified": "2026-12-19T20:34:18",
+      "role": "ours: range model + angle model, combined by add_3d_position_error"
+    }
+  },
+  "extra": {
+    "feature_file": {
+      "path": "data/feature_cache/pos_features.csv",
+      "sha256": "0d44443503fc7f0cc3e1ea511211457b8cbe37381b107628d112b5176b006cfb"
+    },
+    "split": {
+      "method": "GroupShuffleSplit by (scenario_id, drop_id) via group_split",
+      "test_size": 0.2,
+      "random_state": 42
+    }
+  },
+  "environment": {
+    "timestamp": "2026-12-20T18:33:58",
+    "python": "3.12.3",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "numpy": "2.5.2",
+      "polars": "1.44.1",
+      "scikit-learn": "1.9.0",
+      "lightgbm": "4.7.0.99",
+      "plotly": "7.0.0",
+      "kaleido": "1.5.2",
+      "scipy": "1.18.1",
+      "shap": "0.52.0"
+    },
+    "git": {
+      "commit": "9ea1730a21c38daf337711a19bb402680659fd1c",
+      "short": "9ea1730",
+      "branch": "main",
+      "dirty": true,
+      "changed_files": [
+        ".claude/skills/run-tests/SKILL.md",
+        "scripts/build_dataset.py",
+        "scripts/detection_testing.py",
+        "scripts/pd_vs_distance.py",
+        "scripts/position_testing.py",
+        "scripts/train.py",
+        "src/components/detection.py",
+        "src/data/features.py",
+        "src/evaluation/angle_tests.py",
+        "src/evaluation/baselines/detection_classes.py",
+        "src/evaluation/baselines/models/MDN.joblib",
+        "src/evaluation/contexts/_agent_guide.md",
+        "src/evaluation/record/__main__.py",
+        "src/evaluation/record/documents.py",
+        "src/evaluation/record/registry.py",
+        "src/evaluation/record/render.py",
+        "src/evaluation/record/store.py",
+        "src/evaluation/suites/detection_tests.py",
+        "src/feature_building/nn.py"
+      ],
+      "changed_sha256": "e91ee18f3f6a56f84a811cf575cf1b1228434e41f972c21dabf6277075ccc37e",
+      "n_untracked": 8
+    }
+  }
+}

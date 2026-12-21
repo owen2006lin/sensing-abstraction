@@ -112,3 +112,35 @@ Feature = Enum(
     {member.name: member.value for member in [*IndepFeature, *PairFeature, *PosFeature]}
 )
 
+
+
+# Detection feature groups for ablations (FullClassifier(drop_features = ...), scripts/train.py --drop-features or
+# --keep-features). Base names, so a group drops the column from the independent model and its _a / _b columns from
+# the pair model. nn_distance keeps n_targets, it is the neighbour count and not a distance.
+# snr_channel : every feature built from data/raw/snr.csv (build_snr_features), the per path received powers
+FEATURE_GROUPS = {
+  "snr_channel" : [IndepFeature.N_MPC.value, IndepFeature.RSS_MAX.value, IndepFeature.RSS_TOTAL_DB.value,
+                   IndepFeature.K_FACTOR_DB.value, IndepFeature.DOM_EXCESS_DELAY.value,
+                   IndepFeature.RMS_DELAY_SPREAD.value, IndepFeature.AOA_SPREAD_W.value,
+                   IndepFeature.ZOA_SPREAD_W.value, IndepFeature.FIRST_RSS_MINUS_DOM.value],
+  "nn_distance" : [IndepFeature.NN_NORM_RANGE_SEP.value, IndepFeature.NN_NORM_ANG_SEP.value],
+}
+
+
+def expand_feature_names(names : list[str]) -> list[str]:
+  "Feature and group names -> the feature names they stand for, in order, without repeats"
+  known = {f.value for f in IndepFeature}
+  expanded = []
+  for name in names:
+    members = FEATURE_GROUPS.get(name, [name])
+    unknown = [m for m in members if m not in known]
+    if unknown:
+      raise ValueError(f"unknown feature or group {name!r} (groups: {', '.join(FEATURE_GROUPS)})")
+    expanded += [m for m in members if m not in expanded]
+  return expanded
+
+
+def complement_features(names : list[str]) -> list[str]:
+  "Every IndepFeature not named (features or groups), in IndepFeature order : drop list for a keep list"
+  kept = set(expand_feature_names(names))
+  return [f.value for f in IndepFeature if f.value not in kept]

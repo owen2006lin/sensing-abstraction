@@ -1,0 +1,10 @@
+{
+  "suite": "detection",
+  "test": "combined_detection",
+  "run_id": "2026-12-19_224802_9ea1730-dirty",
+  "started": "2026-12-19T22:42:46",
+  "created": "2026-12-19T22:48:02",
+  "previous_run": null,
+  "rerun_of": null,
+  "fingerprint": "207623bec8f4485552151ad63894a00c20fe8a3c5d38c0078d23ddb6502afae9"
+}

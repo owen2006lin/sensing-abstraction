@@ -1,0 +1,270 @@
+{
+  "trained": "2026-12-20T00:00:14",
+  "git": {
+    "commit": "9ea1730a21c38daf337711a19bb402680659fd1c",
+    "short": "9ea1730",
+    "branch": "main",
+    "dirty": true,
+    "changed_sha256": "a22f20bbece724e963521f130600393bd1e4cd75a78c1907ce1a9132125af0a8",
+    "n_untracked": 7
+  },
+  "environment": {
+    "timestamp": "2026-12-20T00:00:14",
+    "python": "3.12.3",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "numpy": "2.5.2",
+      "polars": "1.44.1",
+      "scikit-learn": "1.9.0",
+      "lightgbm": "4.7.0.99",
+      "plotly": "7.0.0",
+      "kaleido": "1.5.2",
+      "scipy": "1.18.1",
+      "shap": "0.52.0"
+    },
+    "git": {
+      "commit": "9ea1730a21c38daf337711a19bb402680659fd1c",
+      "short": "9ea1730",
+      "branch": "main",
+      "dirty": true,
+      "changed_files": [
+        ".claude/skills/run-tests/SKILL.md",
+        "scripts/build_dataset.py",
+        "scripts/detection_testing.py",
+        "scripts/pd_vs_distance.py",
+        "scripts/train.py",
+        "src/components/detection.py",
+        "src/data/features.py",
+        "src/evaluation/baselines/detection_classes.py",
+        "src/evaluation/baselines/models/MDN.joblib",
+        "src/evaluation/contexts/_agent_guide.md",
+        "src/evaluation/record/__main__.py",
+        "src/evaluation/record/documents.py",
+        "src/evaluation/record/registry.py",
+        "src/evaluation/record/render.py",
+        "src/evaluation/record/store.py",
+        "src/evaluation/suites/detection_tests.py",
+        "src/feature_building/nn.py"
+      ],
+      "changed_sha256": "a22f20bbece724e963521f130600393bd1e4cd75a78c1907ce1a9132125af0a8",
+      "n_untracked": 7
+    }
+  },
+  "split": {
+    "method": "group_split by (scenario_id, drop_id), applied twice: train / test, then fit / early stopping",
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "features_rebuilt": false,
+  "models": {
+    "detection": {
+      "data": {
+        "file": "data/feature_cache_extreme/full_class_features.csv",
+        "sha256": "311fca8c2f0139a56695caa681c5cbaf601ccbbb6dad6a2e8a4595af54a1fbbe",
+        "features": [
+          "nn_norm_range_sep",
+          "n_mpc",
+          "k_factor_db",
+          "abs_frac_v",
+          "rss_total_db",
+          "speed",
+          "abs_bistatic_doppler_hz",
+          "zoa_spread_w",
+          "nn_norm_ang_sep",
+          "aoa_spread_w",
+          "az_off_boresight",
+          "log_R",
+          "dom_excess_delay",
+          "radial_velocity",
+          "first_rss_minus_dom",
+          "bistatic_range_m",
+          "abs_frac_u",
+          "rx_elevation_deg",
+          "rss_max",
+          "rms_delay_spread",
+          "n_targets"
+        ],
+        "splits": {
+          "fit": {
+            "rows": 32198,
+            "n_scenarios": 5,
+            "n_drops": 14612,
+            "targets_per_drop": {
+              "1": 6297,
+              "2": 3221,
+              "3": 2195,
+              "4": 1621,
+              "5": 1278
+            }
+          },
+          "early_stopping": {
+            "rows": 7887,
+            "n_scenarios": 5,
+            "n_drops": 3654,
+            "targets_per_drop": {
+              "1": 1668,
+              "2": 763,
+              "3": 510,
+              "4": 402,
+              "5": 311
+            }
+          },
+          "test (held out, unused)": {
+            "rows": 9914,
+            "n_scenarios": 5,
+            "n_drops": 4567,
+            "targets_per_drop": {
+              "1": 2035,
+              "2": 1016,
+              "3": 628,
+              "4": 477,
+              "5": 411
+            }
+          }
+        }
+      },
+      "dropped_features": [
+        "bistatic_range_m",
+        "log_R",
+        "az_off_boresight",
+        "rx_elevation_deg",
+        "radial_velocity",
+        "abs_bistatic_doppler_hz",
+        "speed",
+        "abs_frac_u",
+        "abs_frac_v",
+        "n_mpc",
+        "rss_max",
+        "k_factor_db",
+        "dom_excess_delay",
+        "rms_delay_spread",
+        "aoa_spread_w",
+        "zoa_spread_w",
+        "first_rss_minus_dom",
+        "n_targets",
+        "nn_norm_range_sep",
+        "nn_norm_ang_sep"
+      ],
+      "model": {
+        "class": "src.components.detection.FullClassifier",
+        "settings": {
+          "match_cols": [
+            "scenario_id",
+            "drop_id",
+            "nn_norm_range_sep"
+          ],
+          "indep_callbacks": [
+            {
+              "type": "EarlyStoppingCallback",
+              "stopping_rounds": 200,
+              "first_metric_only": false,
+              "min_delta": 0.0
+            },
+            {
+              "type": "LogEvaluationCallback",
+              "period": 20
+            }
+          ],
+          "pair_callbacks": [
+            {
+              "type": "EarlyStoppingCallback",
+              "stopping_rounds": 200,
+              "first_metric_only": false,
+              "min_delta": 0.0
+            },
+            {
+              "type": "LogEvaluationCallback",
+              "period": 20
+            }
+          ],
+          "drop_features": [
+            "bistatic_range_m",
+            "log_R",
+            "az_off_boresight",
+            "rx_elevation_deg",
+            "radial_velocity",
+            "abs_bistatic_doppler_hz",
+            "speed",
+            "abs_frac_u",
+            "abs_frac_v",
+            "n_mpc",
+            "rss_max",
+            "k_factor_db",
+            "dom_excess_delay",
+            "rms_delay_spread",
+            "aoa_spread_w",
+            "zoa_spread_w",
+            "first_rss_minus_dom",
+            "n_targets",
+            "nn_norm_range_sep",
+            "nn_norm_ang_sep"
+          ]
+        },
+        "parts": {
+          "indep_model": {
+            "class": "src.components.detection.IndepClassifier",
+            "params": {
+              "objective": "binary",
+              "metric": [
+                "binary_logloss"
+              ],
+              "learning_rate": 0.03,
+              "num_leaves": 63,
+              "min_data_in_leaf": 50,
+              "feature_fraction": 0.65,
+              "bagging_fraction": 0.8,
+              "bagging_freq": 1,
+              "lambda_l2": 1.0,
+              "verbosity": -1,
+              "seed": 42,
+              "num_boost_round": 5000,
+              "device": "cpu",
+              "deterministic": true,
+              "force_row_wise": true
+            },
+            "fitted": {
+              "best_iteration": 150,
+              "num_trees": 150,
+              "features": [
+                "rss_total_db"
+              ]
+            }
+          },
+          "pair_model": {
+            "class": "src.components.detection.PairClassifier",
+            "params": {
+              "objective": "multiclass",
+              "num_class": 4,
+              "metric": "multi_logloss",
+              "learning_rate": 0.03,
+              "num_leaves": 63,
+              "min_data_in_leaf": 50,
+              "feature_fraction": 0.65,
+              "bagging_fraction": 0.8,
+              "bagging_freq": 1,
+              "lambda_l2": 1.0,
+              "verbosity": -1,
+              "seed": 42,
+              "num_boost_round": 5000,
+              "device": "cpu",
+              "deterministic": true,
+              "force_row_wise": true
+            },
+            "fitted": {
+              "best_iteration": 227,
+              "num_trees": 908,
+              "features": [
+                "rss_total_db_a",
+                "rss_total_db_b"
+              ]
+            }
+          }
+        },
+        "path": "models/extreme/snr_only/full_classifier.joblib",
+        "sha256": "10feb0dd67059c78e01975f132a1cec44820215768cee656aab3fddc53f1668c",
+        "modified": "2026-12-20T00:00:16"
+      },
+      "fit_seconds": 2.0
+    }
+  }
+}

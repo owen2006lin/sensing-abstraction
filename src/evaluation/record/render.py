@@ -5,7 +5,7 @@ import json
 
 import polars as pl
 
-from src.evaluation.record.documents import TITLES, REVIEW_HEADING
+from src.evaluation.record.documents import TITLES, REVIEW_HEADING, NEEDS_CHANGES
 
 FLOAT_FMT = "{:.4g}"
 
@@ -65,8 +65,14 @@ def scalar_table(scalars : list[dict]) -> pl.DataFrame:
 
 
 def doc_state(doc) -> list:
-    return [doc.status if doc.written else "not written", doc.meta.get("author") or "–",
-            doc.meta.get("written") or "–", doc.meta.get("reviewed") or "–"]
+    if not doc.written:
+        status = "not written"
+    elif doc.signed_off or doc.status == NEEDS_CHANGES:
+        status = doc.status
+    else:
+        status = "written"
+    reviewed = (doc.meta.get("reviewed") or "–") if doc.signed_off else "no sign-off"
+    return [status, doc.meta.get("author") or "–", doc.meta.get("written") or "–", reviewed]
 
 
 # ---- Spec sections ----

@@ -7,10 +7,10 @@ Agent
     check PATH                                 list what's missing in a context / data.md / analysis.md
     brief RUN_DIR                              everything needed to write data.md and analysis.md
     revise RUN_DIR {data,analysis}             keep the current draft in revisions/ before rewriting it
-    drafted PATH --author NAME                 mark a document as written, waiting for review
+    drafted PATH --author NAME                 mark a document as written (a context or analysis.md then waits for review)
 
 User
-    review PATH {verified,needs_changes}      sign off, or send back (write notes under '## Review notes')
+    review PATH {verified,needs_changes}      sign off a context or analysis.md, or send it back (notes under '## Review notes')
     pending                                    everything waiting for an agent or a review
 
 Both
@@ -116,7 +116,7 @@ def main(argv = None):
         doc.mark_drafted(args.author)
         doc.write(path)
         after_change(store, path)
-        print(f"{rel(path)} : draft by {args.author}, waiting for review")
+        print(f"{rel(path)} : draft by {args.author}, " + ("waiting for review" if doc.signed_off else "done (no sign-off)"))
 
     elif args.cmd == "review":
         path, doc = editable(args.path)

@@ -1,0 +1,128 @@
+---
+suite: position_error
+test: range_w1
+script: src/evaluation/range_tests.py
+status: verified
+author: claude-opus-5-5
+written: 2026-12-20T19:20:39
+reviewed: 2026-12-20T19:24:32
+source: src/evaluation/contexts/position_error/range_w1.md
+source_sha256: 6f19fbeb7e2781e4be5079d922f7ba86b5fe6ef3855b1542c3b448f4995c0b75
+---
+
+# position_error / range_w1
+
+## What
+
+This test scores the simulator's range error against ISAC's on held-out scenes. It compares three models:
+- **climatology:** training errors resampled, ignores the features
+- **Gaussian:** a single normal fit to the training errors
+- **the range model:** the production `RangeModel` inside `FullPositionModel`. It is a 6-regime classifier, then a regime-specific sampler.
+
+There are three measures, all in metres:
+- **Pooled W1** between the real errors and the model's pooled draws, with a Monte Carlo null p-value. It checks the marginal error distribution.
+- **CRPS** per target, averaged over targets. It checks each target's predictive distribution.
+- **CRPSS:** the CRPS gain over climatology.
+
+All get scene-bootstrap CIs. W1 and CRPS are also computed per bin of bistatic range and neighbour separation.
+
+The range error is the along-line-of-sight part of the 3D error. ISAC's range error is strongly non-Gaussian: on the training side, its median is 0.168 m, its 1st percentile −0.46 m and its 99th percentile 6.4 m. Most of the bulk is near zero, but there are discrete sideband peaks and long far tails. The regime structure exists to reproduce that shape. This is the paper's Table IV.
+
+## How
+
+`src/evaluation/range_tests.py` is converted to a `main()` that saves this record. The run command is `uv run python -m src.evaluation.range_tests`.
+
+1. **Data and split.**
+   - `load_pos()` reads `data/feature_cache/pos_features.csv`, with one row per detected target.
+   - `group_split(..., test_size = 0.2, random_state = 42)` is grouped by a polars hash of (`scenario_id`, `drop_id`). This is the split `scripts/train.py` used.
+   - Scores use the 9,011 held-out rows. The real value is `range_error_m`.
+2. **Models.** Each is a (9,011, **30**) matrix of range-error draws. All three share one `default_rng(42)`, used in this order: climatology, Gaussian, range model.
+   - **climatology** (`climatology_draws`): resamples the 36,042 training-side `range_error_m` values with replacement, ignoring the features. It is the CRPSS reference.
+   - **gaussian** (`gaussian_draws`): N(mean, std) of the same 36,042 values, using numpy's std with ddof 0. On the training side that is N(0.3212, 1.3317) m. It is the error model of the B1 baseline.
+   - **range model** (`sample_range`): `FullPositionModel.load("models/position_model.joblib").range_model`. `predict_proba` gives the 6 regime probabilities per target once. They are tiled 30 times, and `RangeModel.sample` is called once on the tiled frame.
+3. **Pooled W1, W1 null p, CRPS, CRPSS and the scene bootstrap.** The script calls `score_models(y_true, scene, models, crps = True, ref = "climatology", n_boot = 1000)`, the same function as `position_error/w1_crps`:
+   - **W1:** `scipy.stats.wasserstein_distance` between the 9,011 real errors and the 270,330 pooled draws.
+   - **W1 null:** the real column and the 30 draw columns are pooled. Each is scored by its mean W1 to the other 30. The p-value is one-sided, p = (1 + #{draw scores ≥ real score}) / 31, with floor 1/31 ≈ 0.032.
+   - **CRPS:** the fair ensemble estimator per target, with m = 30, averaged over targets.
+   - **CRPSS:** 1 − CRPS / CRPS(climatology).
+   - **CIs:** 1000 whole-scene resamples (seed 42). CRPSS is paired on each resample. The CI is the 2.5% and 97.5% percentiles.
+4. **Slices** (`slice_metrics`). W1 and CRPS in 8 equal-count bins of `bistatic_range_m` and `nn_norm_range_sep`. Rows with a null value are dropped. There is no CI and no null.
+5. **What is stored.**
+   - the long `scores` table
+   - a Table IV layout: one row per model with W1 [CI], W1 null p, CRPS [CI] and CRPSS [CI]
+   - headline numbers
+   - one slice table per feature
+   - figures: the range model's W1 null histogram, real against pooled marginals, and slice curves per feature and metric
+   - spec facts: the ISAC regime counts (`label_regime`) on the training and test sides
+   - computed notes: models at the p floor, point estimates outside their CI, rows dropped from the separation slices
+
+**Range model, in full (for reproducibility).** The code is in `src/components/range/`. Fitted values are read from `models/position_model.joblib` (sha256 `b732d71b…`, trained 2026-12-19 by `scripts/train.py`).
+
+- **Regime borders.** `label_regime` assigns each row a regime from its ISAC `range_error_m`, in metres. The rules are applied in the order below and the first match wins. Both ends are included.
+
+  | label | regime | range error e (m) | fit rows in the pool |
+  |---|---|---|---|
+  | 0 | bulk | −0.52 ≤ e ≤ 0.82 | 27,513 residuals, after the mask below |
+  | 1 | sideband+ | 1.40 ≤ e ≤ 1.85 | 182 |
+  | 2 | sideband− | −2.25 ≤ e ≤ −1.55 | 188 |
+  | 3 | far+ | e > 1.85 | 673 |
+  | 4 | far− | e < −2.25 | 19 |
+  | 5 | near | everything else: 0.82 < e < 1.40 or −1.55 < e < −0.52 | 119 |
+
+  Across the whole training side (36,042 rows), the counts are: bulk 34,561 (95.9%), far+ 845, sideband+ 230, sideband− 230, near 152, far− 24.
+- **Were the borders fitted on the training set only?** Yes. According to the author, they were read by eye from plots of the training-side range errors, with no other fitting. No code fits them: they are hand-set constants in `regime.py`, `distributions.py` and `jitter.py`. Everything fitted given the borders uses training-side rows only, and no held-out row is used.
+- **Regime classifier** (`RegimeClassifier`).
+  - A 6-class LightGBM using the 24 `PosFeature` columns. It has at most 500 rounds, learning rate 0.05, `max_depth` 4, `min_data_in_leaf` 200, λ₂ 1.0, seed 42, and runs deterministically on CPU.
+  - It is cross-fitted as 5 models over scene folds of the 28,866 fit rows (`assign_folds`, seed 0). Each stops early after 100 rounds without improvement on the 7,176 early-stopping rows. Best iterations: 100, 92, 98, 99, 118.
+  - A per-class bias is fit on the out-of-fold raw scores (`fit_bias`): [0, 0.0497, 0.0659, 0.0283, 0.4718, 0.1081].
+  - `predict_proba` averages softmax(raw + bias) over the 5 models. `sample` draws one regime per target.
+- **Bulk sampler** (regime 0).
+  - A linear regression of e on `bistatic_range_m`, fit on the bulk fit rows. Rows with `bistatic_range_m` < 110 m and |e| < 0.03 m are excluded.
+  - Fitted slope −1.425e-4 m per metre, intercept 0.2283 m.
+  - A draw is the regression prediction plus a residual picked uniformly from 27,513 training residuals (range −0.690 to 0.678 m, sd 0.351 m).
+  - No perturbation is added, and the result is not clipped to the bulk band. It does not use separation.
+- **Non-bulk samplers** (regimes 1–5). A draw picks a value uniformly from the fit rows' ISAC errors in the sampled regime, then adds a perturbation. Far+ instead picks within a separation quintile and is not perturbed.
+- **Nearest-neighbour conditioning intervals** (far+ only).
+  - At fit time, far+ fit rows' `nn_norm_range_sep` (null replaced by +∞) is cut into 5 equal-count quintiles: 0.0–0.259, 0.271–1.635, 1.647–25.76, 25.89–77.66, and 78.39–249.1 plus the 2 rows with no neighbour. These hold 135, 134, 135, 134 and 135 rows.
+  - At sampling time, the breaks are recomputed with nulls ignored: 0.259, 1.635, 25.64, 77.45.
+  - **A target with no neighbour is put in quintile 1, the closest-neighbour pool,** because NaN > break is False for every break.
+- **Perturbation distribution.**
+  - An additive draw j ~ Uniform(−a, a), with a hand-set half-width per regime: sideband+ 0.03 m, sideband− 0.06 m, far− 0.15 m, near 0.03 m. A far+ half-width of 0.10 m is defined but unused.
+  - If e + j leaves the regime's band, e − j is used instead.
+  - Near checks only its outer edge, so a near draw can move up to 0.03 m into the bulk band.
+- **Physically invalid range estimates** (R + e < 0, with R = `bistatic_range_m` / 2). They are not checked, clipped or resampled.
+  - ISAC's training labels have none (0 of 36,042).
+  - The model can produce one only from a far− draw (pool −2.29 to −11.83 m) on a target with R < |e|. 11 training targets have R < 11.83 m.
+  - In this test such a draw is scored like any other range error.
+
+## Expectation
+
+**Effect sizes are in metres.** Read W1 and CRPS against ISAC's error scale: a median of about 0.17 m, a bulk band 1.34 m wide, and far tails reaching several metres. CRPSS is the fractional gain over climatology.
+
+**Gaussian.** ISAC's range error is skewed and multi-modal: 96% of training rows are in the bulk band, and the far+ tail reaches 6.4 m at the 99th percentile. A single normal with sd 1.33 m spreads mass below −0.52 m, where ISAC has very little, and blurs the sidebands. Expect a W1 clearly above the other two, a p at the floor, and a CRPSS below 0, meaning worse than climatology. It is a deliberately simple reference.
+
+**Climatology.** Its pooled W1 should be small, since it is the training marginal, and its null p should not be small. Its CRPSS is 0 by definition.
+
+**Range model.**
+- **W1:** should be close to climatology's. Its draws reproduce the training regime mix through the classifier, and the training errors within each regime through resampling.
+- **CRPS:** should be below climatology's, so its CRPSS is above 0. The gain has to come from the regime classifier: telling, per target, when sideband or far errors are likely. Inside the bulk, the model is close to a shifted climatology. Across 89–697 m of bistatic range (the training 1st to 99th percentile), the bulk slope moves the mean by only about 0.09 m, against a residual sd of 0.35 m. Expect a positive but modest CRPSS. A CRPSS near 0 would mean the classifier adds little beyond the marginal mix.
+
+**Slices.** The closest `nn_norm_range_sep` bin should hold the most non-bulk errors and the largest W1 and CRPS for every model. The range model's advantage over climatology should be largest there. Against `bistatic_range_m`, the bulk slope is weak, so no model should show a strong trend unless the regime mix changes with range.
+
+**Significance.** The W1 null floor is 1/31 ≈ 0.032, so 30 draws give coarse p-values. A p at the floor for the range model means only "above all 30 draw scores". Judge the W1 in metres against the scales above. CRPS and CRPSS have no p-value. Their CIs, from the same resamples for all models, decide the ordering.
+
+## Caveats
+
+- **The point estimate can sit outside its own CI.** For small W1 values, the percentile CI is biased upward, as in `position_error/angle_w1` and `w1_crps`. A point estimate at or below the lower CI bound is the method, not a bug.
+- **The p floor** is 1/31 ≈ 0.032, with steps of the same size. The number of draws (30) is fixed in the script and is independent of the c2st B.
+- **The Gaussian is a weak baseline.** Beating it shows only that a non-Gaussian shape is needed. The meaningful comparison is the range model against climatology in CRPS.
+- **Isolated far+ targets draw from the wrong pool.** Targets with no neighbour that are sampled into far+ draw from the closest-neighbour quintile (separation ≤ 0.259). This affects the pooled scores, but it is invisible in the `nn_norm_range_sep` slices, which drop the 1,927 null-separation test targets.
+- **Hand-set parts.** The borders and jitter half-widths are hand-set from training-side plots. A different split or dataset would need them set again by hand, and only the constants make the model reproducible.
+- **Bulk draws are not clipped to the bulk band,** and the bulk mask drops short-range rows with near-zero error from the regression and from the residual pool. Both shape the bulk part of the marginal that W1 sees.
+- **Climatology resamples more rows than the range model was fit on.** Climatology uses all 36,042 training-side rows. The range model's pools and regression use the 28,866 fit rows. No held-out row is used by either.
+- **Slices have no CI.** There are about 1,126 rows per range bin and 885 per separation bin, with only a few dozen non-bulk rows per bin.
+- **Split reproducibility.** `data.md` should confirm the 9,011 rows, the cache hash and the polars version against `models/train_manifest.json`, and give the test-side regime counts from `spec.json`.
+
+## Review notes
+
+_Reviewer notes go here._

@@ -1,0 +1,1337 @@
+{
+  "scalars": [
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "brier",
+      "value": 0.06491110480388887
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "brier_lo",
+      "value": 0.058843576023707496
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "brier_hi",
+      "value": 0.07102110124632949
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "reliability",
+      "value": 0.0008954685796202668
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "reliability_lo",
+      "value": 0.0004978387596589618
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "reliability_hi",
+      "value": 0.001405018521359797
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "resolution",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "resolution_lo",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "resolution_hi",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "uncertainty",
+      "value": 0.0640156362242686
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "uncertainty_lo",
+      "value": 0.05743855750234771
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "uncertainty_hi",
+      "value": 0.0705232624866705
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "auroc",
+      "value": 0.5
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "auroc_lo",
+      "value": 0.5
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "auroc_hi",
+      "value": 0.5
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "noise_floor",
+      "value": 0.0889304876009629
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "noise_floor_lo",
+      "value": 0.08893048760096287
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "noise_floor_hi",
+      "value": 0.0889304876009629
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "brier",
+      "value": 0.10798112895864687
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "brier_lo",
+      "value": 0.10146918400541668
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "brier_hi",
+      "value": 0.11455709884038832
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "reliability",
+      "value": 0.0005633079326023729
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "reliability_lo",
+      "value": 0.00024402405084279216
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "reliability_hi",
+      "value": 0.0010193164348238173
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "resolution",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "resolution_lo",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "resolution_hi",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "uncertainty",
+      "value": 0.10741782102604445
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "uncertainty_lo",
+      "value": 0.10122515995457394
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "uncertainty_hi",
+      "value": 0.1135377824055645
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "auroc",
+      "value": 0.5
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "auroc_lo",
+      "value": 0.5
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "auroc_hi",
+      "value": 0.5
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "noise_floor",
+      "value": 0.0889304876009629
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "noise_floor_lo",
+      "value": 0.08893048760096287
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "noise_floor_hi",
+      "value": 0.0889304876009629
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "brier",
+      "value": 0.08996939604099237
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "brier_lo",
+      "value": 0.08529683402350055
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "brier_hi",
+      "value": 0.09440049590318794
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "reliability",
+      "value": 1.675256121857678e-06
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "reliability_lo",
+      "value": 9.905466747667474e-09
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "reliability_hi",
+      "value": 4.7613154523779324e-05
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "resolution",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "resolution_lo",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "resolution_hi",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "uncertainty",
+      "value": 0.08996772078487049
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "uncertainty_lo",
+      "value": 0.08527634048633836
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "uncertainty_hi",
+      "value": 0.09435405462926165
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "auroc",
+      "value": 0.5
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "auroc_lo",
+      "value": 0.5
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "auroc_hi",
+      "value": 0.5
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "noise_floor",
+      "value": 0.0889304876009629
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "noise_floor_lo",
+      "value": 0.08893048760096287
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "noise_floor_hi",
+      "value": 0.0889304876009629
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "brier_joint",
+      "value": 0.396826235571799
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "brier_joint_lo",
+      "value": 0.37458594295751635
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "brier_joint_hi",
+      "value": 0.4187547355432406
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "noise_floor_joint",
+      "value": 0.3240874239040714
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "noise_floor_joint_lo",
+      "value": 0.32408742390407136
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "noise_floor_joint_hi",
+      "value": 0.32408742390407147
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "bss",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "bss_lo",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "bss_hi",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "bss",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "bss_lo",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "bss_hi",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "bss",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "bss_lo",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "bss_hi",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "bss_joint",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "bss_joint_lo",
+      "value": 0.0
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "bss_joint_hi",
+      "value": 0.0
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "brier",
+      "value": 0.02186242378013158
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "brier_lo",
+      "value": 0.018281282974697496
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "brier_hi",
+      "value": 0.025073691080348945
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "reliability",
+      "value": 0.00022498562270388339
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "reliability_lo",
+      "value": 7.625433651974819e-05
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "reliability_hi",
+      "value": 0.0006937886594130084
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "resolution",
+      "value": 0.039021759201361014
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "resolution_lo",
+      "value": 0.03194414859530656
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "resolution_hi",
+      "value": 0.04585576324265139
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "uncertainty",
+      "value": 0.0640156362242686
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "uncertainty_lo",
+      "value": 0.05743855750234771
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "uncertainty_hi",
+      "value": 0.0705232624866705
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "auroc",
+      "value": 0.9757403090736424
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "auroc_lo",
+      "value": 0.9672467554199727
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "auroc_hi",
+      "value": 0.9837412172915639
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "noise_floor",
+      "value": 0.022027488627590984
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "noise_floor_lo",
+      "value": 0.020667207308381425
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "noise_floor_hi",
+      "value": 0.02348250527734748
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "brier",
+      "value": 0.06246211639020872
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "brier_lo",
+      "value": 0.05791072033598503
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "brier_hi",
+      "value": 0.06703100454441474
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "reliability",
+      "value": 0.0002832088985838412
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "reliability_lo",
+      "value": 0.0001551499503322932
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "reliability_hi",
+      "value": 0.0008967595035722248
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "resolution",
+      "value": 0.04374403806129196
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "resolution_lo",
+      "value": 0.03948951067794482
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "resolution_hi",
+      "value": 0.048049327381498454
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "uncertainty",
+      "value": 0.10741782102604445
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "uncertainty_lo",
+      "value": 0.10122515995457394
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "uncertainty_hi",
+      "value": 0.1135377824055645
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "auroc",
+      "value": 0.9162100995810589
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "auroc_lo",
+      "value": 0.9060402205375913
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "auroc_hi",
+      "value": 0.9258896100701393
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "noise_floor",
+      "value": 0.06286735918488214
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "noise_floor_lo",
+      "value": 0.06020628045545637
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "noise_floor_hi",
+      "value": 0.06553231564771525
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "brier",
+      "value": 0.045483467453212564
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "brier_lo",
+      "value": 0.042446826546487106
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "brier_hi",
+      "value": 0.04845611849400599
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "reliability",
+      "value": 8.092335080339229e-05
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "reliability_lo",
+      "value": 4.247627172961313e-05
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "reliability_hi",
+      "value": 0.00033511582710980375
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "resolution",
+      "value": 0.04258172254045357
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "resolution_lo",
+      "value": 0.038737569067073825
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "resolution_hi",
+      "value": 0.046861663133659956
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "uncertainty",
+      "value": 0.08996772078487049
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "uncertainty_lo",
+      "value": 0.08527634048633836
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "uncertainty_hi",
+      "value": 0.09435405462926165
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "auroc",
+      "value": 0.9435538472273097
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "auroc_lo",
+      "value": 0.9368109979299133
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "auroc_hi",
+      "value": 0.9498745408475322
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "noise_floor",
+      "value": 0.045788268673430735
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "noise_floor_lo",
+      "value": 0.04400825857202849
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "noise_floor_hi",
+      "value": 0.04752737068275262
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "brier_joint",
+      "value": 0.2239834490035341
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "brier_joint_lo",
+      "value": 0.20868101350924828
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "brier_joint_hi",
+      "value": 0.24006801173254308
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "noise_floor_joint",
+      "value": 0.22090966734829123
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "noise_floor_joint_lo",
+      "value": 0.21232457060214907
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "noise_floor_joint_hi",
+      "value": 0.2296606549429213
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "bss",
+      "value": 0.6631943972270553
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "bss_lo",
+      "value": 0.6163633643387402
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "bss_hi",
+      "value": 0.7083719763592281
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "bss",
+      "value": 0.42154599611447285
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "bss_lo",
+      "value": 0.3914757557060653
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "bss_hi",
+      "value": 0.45112608264002774
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "bss",
+      "value": 0.4944562322893762
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "bss_lo",
+      "value": 0.46802127673943866
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "bss_hi",
+      "value": 0.5210430999248159
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "bss_joint",
+      "value": 0.4355629015284498
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "bss_joint_lo",
+      "value": 0.4068770018558881
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "bss_joint_hi",
+      "value": 0.4632625928742252
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "brier",
+      "value": 0.02096196132855821
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "brier_lo",
+      "value": 0.01774074290274417
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "brier_hi",
+      "value": 0.024026594514262565
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "reliability",
+      "value": 0.00045663286577895564
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "reliability_lo",
+      "value": 0.00024295278262846163
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "reliability_hi",
+      "value": 0.0010115289214866104
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "resolution",
+      "value": 0.039473290903453494
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "resolution_lo",
+      "value": 0.03211333617749503
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "resolution_hi",
+      "value": 0.04777432576317549
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "uncertainty",
+      "value": 0.0640156362242686
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "uncertainty_lo",
+      "value": 0.05743855750234771
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "uncertainty_hi",
+      "value": 0.0705232624866705
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "auroc",
+      "value": 0.9837693171026505
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "auroc_lo",
+      "value": 0.979291093816824
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "auroc_hi",
+      "value": 0.9882486524753553
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "noise_floor",
+      "value": 0.03225112896830464
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "noise_floor_lo",
+      "value": 0.030869985002942163
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "noise_floor_hi",
+      "value": 0.033659486107275705
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "brier",
+      "value": 0.06293584454577117
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "brier_lo",
+      "value": 0.05743809949514157
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "brier_hi",
+      "value": 0.0682630846978402
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "reliability",
+      "value": 0.00035979592476491346
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "reliability_lo",
+      "value": 0.0001860874282331925
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "reliability_hi",
+      "value": 0.0009949383992466573
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "resolution",
+      "value": 0.04410198022315228
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "resolution_lo",
+      "value": 0.03918252084141252
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "resolution_hi",
+      "value": 0.0498226096055127
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "uncertainty",
+      "value": 0.10741782102604445
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "uncertainty_lo",
+      "value": 0.10122515995457394
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "uncertainty_hi",
+      "value": 0.1135377824055645
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "auroc",
+      "value": 0.9061017322873425
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "auroc_lo",
+      "value": 0.8920706194093674
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "auroc_hi",
+      "value": 0.9192255749129686
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "noise_floor",
+      "value": 0.049758605830662495
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "noise_floor_lo",
+      "value": 0.047477998823962
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "noise_floor_hi",
+      "value": 0.052174249801738945
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "brier",
+      "value": 0.04538251392053767
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "brier_lo",
+      "value": 0.04197054733417501
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "brier_hi",
+      "value": 0.048901353983966854
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "reliability",
+      "value": 8.136398980203764e-05
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "reliability_lo",
+      "value": 6.392929136616311e-05
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "reliability_hi",
+      "value": 0.0003289328024519691
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "resolution",
+      "value": 0.04329279512959434
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "resolution_lo",
+      "value": 0.039354249024183
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "resolution_hi",
+      "value": 0.0471664151786345
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "uncertainty",
+      "value": 0.08996772078487049
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "uncertainty_lo",
+      "value": 0.08527634048633836
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "uncertainty_hi",
+      "value": 0.09435405462926165
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "auroc",
+      "value": 0.9286762528112193
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "auroc_lo",
+      "value": 0.9174154436350884
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "auroc_hi",
+      "value": 0.9393258423001228
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "noise_floor",
+      "value": 0.04243704046135287
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "noise_floor_lo",
+      "value": 0.04093526256003223
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "noise_floor_hi",
+      "value": 0.04395569420740295
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "brier_joint",
+      "value": 0.21478793012603703
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "brier_joint_lo",
+      "value": 0.1968558066337922
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "brier_joint_hi",
+      "value": 0.23379459617152484
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "noise_floor_joint",
+      "value": 0.16521986414326292
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "noise_floor_joint_lo",
+      "value": 0.15820787964440225
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "noise_floor_joint_hi",
+      "value": 0.17254799544889934
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "bss",
+      "value": 0.6770666376440666
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "bss_lo",
+      "value": 0.6338578300960162
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "bss_hi",
+      "value": 0.7207141034151571
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "bss",
+      "value": 0.4171588577308404
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "bss_lo",
+      "value": 0.3736749809113944
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "bss_hi",
+      "value": 0.45872421312445777
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "bss",
+      "value": 0.495578319767088
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "bss_lo",
+      "value": 0.4627002005664749
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "bss_hi",
+      "value": 0.527221948985679
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "bss_joint",
+      "value": 0.45873556012106265
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "bss_joint_lo",
+      "value": 0.4172742212090148
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "bss_joint_hi",
+      "value": 0.49934377172193006
+    }
+  ],
+  "notes": [
+    "'constant' is the BSS reference, so its bss is 0 with CI [0, 0] by construction.",
+    "constant predicts 0.9013 for every target, so its AUROC is 0.5 on every branch. Test detection rate: non_mutual 0.9313, mutual 0.8776, pooled 0.9000.",
+    "Run from a working tree with uncommitted changes (spec.json environment.git lists the changed files)."
+  ],
+  "tables": {
+    "scores": {
+      "path": "tables/scores.csv",
+      "rows": 72,
+      "columns": [
+        "model",
+        "branch",
+        "metric",
+        "value",
+        "lo",
+        "hi"
+      ]
+    },
+    "table_1": {
+      "path": "tables/table_1.csv",
+      "rows": 9,
+      "columns": [
+        "model",
+        "branch",
+        "brier",
+        "brier_lo",
+        "brier_hi",
+        "bss",
+        "bss_lo",
+        "bss_hi",
+        "auroc",
+        "auroc_lo",
+        "auroc_hi"
+      ]
+    }
+  },
+  "figures": {}
+}

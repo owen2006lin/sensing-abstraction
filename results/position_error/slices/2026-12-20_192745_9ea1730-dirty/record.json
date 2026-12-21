@@ -1,0 +1,10 @@
+{
+  "suite": "position_error",
+  "test": "slices",
+  "run_id": "2026-12-20_192745_9ea1730-dirty",
+  "started": "2026-12-20T19:27:45",
+  "created": "2026-12-20T19:27:45",
+  "previous_run": null,
+  "rerun_of": null,
+  "fingerprint": "b21dbdf7f7b7f506ab0c1500c81da4510e6a1caf369b6de77fab4c0ed240ce44"
+}

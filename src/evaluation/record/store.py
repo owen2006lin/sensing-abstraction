@@ -10,8 +10,8 @@ results/<suite>/<test>/
         results.json            headline numbers, computed notes, table and figure index
         tables/*.csv            (gitignored, the headline numbers in results.json are tracked)
         figures/*.png           (*.html when kaleido can't export, gitignored)
-        data.md                 agent : data and split description -> user review
-        analysis.md             agent : interpretation -> user review
+        data.md                 agent : data and split description (no sign-off, done once drafted)
+        analysis.md             agent : interpretation -> user sign-off
         revisions/              earlier agent drafts, kept when a draft is revised
         report.md               everything above in one page, re-rendered on every change
 
@@ -182,10 +182,11 @@ class RunStore:
     # ---- Lifecycle, derived from the documents so it can't drift ----
     @staticmethod
     def status(run_dir) -> str:
+        "reviewed : every document is written and the ones the user signs off are verified"
         docs = [Document.read(Path(run_dir) / f"{kind}.md", kind) for kind in RUN_DOCS]
         if any(d.status == NEEDS_CHANGES for d in docs):
             return "needs_changes"
-        if all(d.status == VERIFIED for d in docs):
+        if all(d.written and (d.status == VERIFIED or not d.signed_off) for d in docs):
             return "reviewed"
         if any(d.written for d in docs):
             return "agent_drafted"
@@ -219,7 +220,7 @@ class RunStore:
         for run_dir in self.all_runs():
             for kind in RUN_DOCS:
                 doc = Document.read(run_dir / f"{kind}.md", kind)
-                if doc.status == VERIFIED:
+                if doc.status == VERIFIED or (doc.written and not doc.signed_off and doc.status != NEEDS_CHANGES):
                     continue
                 state = "awaiting agent" if not doc.written else ("needs changes" if doc.status == NEEDS_CHANGES else "awaiting review")
                 out.append({"what" : kind, "path" : rel(run_dir / f"{kind}.md"), "state" : state})

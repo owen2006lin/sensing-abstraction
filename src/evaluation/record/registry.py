@@ -2,7 +2,6 @@
 The registered tests : one entry per test record. TestRecord and new-context refuse names not listed here.
 
 Add a test here first, then write its context with `/run-tests context <suite>/<test>`.
-Planned, not registered yet: position / range_w1, position / angle_w1 (src/evaluation/range_tests.py, angle_tests.py)
 """
 TESTS = {
     "detection" : {
@@ -19,12 +18,34 @@ TESTS = {
             "script" : "scripts/detection_testing.py",
             "summary" : "Classifier two-sample test, real vs simulated detections, null from simulated vs simulated",
         },
+        "combined_detection" : {
+            "script" : "scripts/detection_testing.py",
+            "summary" : "brier, ece_mc_null and c2st in one record, with the MLP's neighbour separations max filled "
+                        "instead of mean imputed",
+        },
+        "combined_extreme" : {
+            "script" : "scripts/detection_testing.py",
+            "summary" : "brier, ece_mc_null and c2st in one record on the feature cache where isolated targets' "
+                        "neighbour features take extreme (infinitely far) values, every model retrained on it",
+        },
+        "pair_dependence" : {
+            "script" : "scripts/detection_testing.py",
+            "summary" : "Joint Brier on mutual pairs: Ours against its pair joint rebuilt as the product of its own "
+                        "marginals, the MLP and the constant, overall and per separation quartile with the real "
+                        "detection correlation",
+        },
+        "feature_ablation" : {
+            "script" : "scripts/detection_testing.py",
+            "summary" : "Table II: Ours retrained without the SNR/channel or NN distance features, and with the "
+                        "SNR/channel block as its only inputs (link quality abstraction); Brier per branch, AUROC and "
+                        "joint Brier with paired deltas against the full model",
+        },
         "pd_vs_distance" : {
             "script" : "scripts/pd_vs_distance.py",
             "summary" : "Detection probability vs distance, models against ISAC truth with Wilson CIs",
         },
     },
-    "position" : {
+    "position_error" : {
         "w1_crps" : {
             "script" : "scripts/position_testing.py",
             "summary" : "Pooled W1 of 3D position error with MC null, CRPS and CRPSS vs climatology, scene bootstrap CIs",
@@ -39,7 +60,17 @@ TESTS = {
         },
         "cdf" : {
             "script" : "scripts/cdf.py",
-            "summary" : "3D position error CDFs and percentiles, models against ISAC truth",
+            "summary" : "One overlaid ECDF figure of 3D position error: ISAC truth, position model, climatology, quantile regressor",
+        },
+        "angle_w1" : {
+            "script" : "src/evaluation/angle_tests.py",
+            "summary" : "Azimuth and elevation error: pooled W1 with scene bootstrap CIs and MC null p for "
+                        "climatology, no slip and the angle model, plus W1 sliced by geometry and neighbour separation",
+        },
+        "range_w1" : {
+            "script" : "src/evaluation/range_tests.py",
+            "summary" : "Range error: pooled W1 with MC null p, CRPS and CRPSS vs climatology with scene bootstrap CIs, "
+                        "for climatology, a Gaussian and the range model, plus W1 / CRPS sliced by range and separation",
         },
     },
 }

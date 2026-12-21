@@ -1,0 +1,285 @@
+{
+  "scalars": [
+    {
+      "model": "climatology",
+      "axis": "az",
+      "metric": "w1",
+      "value": 0.021709853252339137
+    },
+    {
+      "model": "climatology",
+      "axis": "az",
+      "metric": "w1_lo",
+      "value": 0.019134284278732056
+    },
+    {
+      "model": "climatology",
+      "axis": "az",
+      "metric": "w1_hi",
+      "value": 0.03779835334487402
+    },
+    {
+      "model": "climatology",
+      "axis": "az",
+      "metric": "w1_null_p",
+      "value": 0.2903225806451613
+    },
+    {
+      "model": "no slip",
+      "axis": "az",
+      "metric": "w1",
+      "value": 0.01354987269396479
+    },
+    {
+      "model": "no slip",
+      "axis": "az",
+      "metric": "w1_lo",
+      "value": 0.009505834972011315
+    },
+    {
+      "model": "no slip",
+      "axis": "az",
+      "metric": "w1_hi",
+      "value": 0.019989164515981157
+    },
+    {
+      "model": "no slip",
+      "axis": "az",
+      "metric": "w1_null_p",
+      "value": 0.03225806451612903
+    },
+    {
+      "model": "angle model",
+      "axis": "az",
+      "metric": "w1",
+      "value": 0.005895446522666511
+    },
+    {
+      "model": "angle model",
+      "axis": "az",
+      "metric": "w1_lo",
+      "value": 0.005499872769066544
+    },
+    {
+      "model": "angle model",
+      "axis": "az",
+      "metric": "w1_hi",
+      "value": 0.013724758443436312
+    },
+    {
+      "model": "angle model",
+      "axis": "az",
+      "metric": "w1_null_p",
+      "value": 0.7419354838709677
+    },
+    {
+      "model": "climatology",
+      "axis": "el",
+      "metric": "w1",
+      "value": 0.016141385284732933
+    },
+    {
+      "model": "climatology",
+      "axis": "el",
+      "metric": "w1_lo",
+      "value": 0.00956435244860771
+    },
+    {
+      "model": "climatology",
+      "axis": "el",
+      "metric": "w1_hi",
+      "value": 0.02924177954772363
+    },
+    {
+      "model": "climatology",
+      "axis": "el",
+      "metric": "w1_null_p",
+      "value": 0.0967741935483871
+    },
+    {
+      "model": "no slip",
+      "axis": "el",
+      "metric": "w1",
+      "value": 0.012693512744432998
+    },
+    {
+      "model": "no slip",
+      "axis": "el",
+      "metric": "w1_lo",
+      "value": 0.00833770977874917
+    },
+    {
+      "model": "no slip",
+      "axis": "el",
+      "metric": "w1_hi",
+      "value": 0.017822628275353025
+    },
+    {
+      "model": "no slip",
+      "axis": "el",
+      "metric": "w1_null_p",
+      "value": 0.03225806451612903
+    },
+    {
+      "model": "angle model",
+      "axis": "el",
+      "metric": "w1",
+      "value": 0.009132549319003622
+    },
+    {
+      "model": "angle model",
+      "axis": "el",
+      "metric": "w1_lo",
+      "value": 0.005553587345388692
+    },
+    {
+      "model": "angle model",
+      "axis": "el",
+      "metric": "w1_hi",
+      "value": 0.014206394527026682
+    },
+    {
+      "model": "angle model",
+      "axis": "el",
+      "metric": "w1_null_p",
+      "value": 0.03225806451612903
+    }
+  ],
+  "notes": [
+    "W1 null p value at its floor 1/(30 + 1) = 0.0323 for: no slip az, no slip el, angle model el.",
+    "no slip az: largest difference between its draw columns is 0 deg (identical columns put its null p at the floor for any W1 > 0).",
+    "no slip az on the 8750 test rows with no slip in either axis: largest |draw - ISAC| = 8.49e-14 deg; on the 261 slipped rows: median 1.97 deg.",
+    "no slip el: largest difference between its draw columns is 0 deg (identical columns put its null p at the floor for any W1 > 0).",
+    "no slip el on the 8750 test rows with no slip in either axis: largest |draw - ISAC| = 7.59e-14 deg; on the 261 slipped rows: median 4.95e-14 deg.",
+    "The nn_norm_range_sep slices drop the 1927 test rows with a null separation (no neighbour).",
+    "Run from a working tree with uncommitted changes (spec.json environment.git lists the changed files)."
+  ],
+  "tables": {
+    "slices_az_az_off_boresight": {
+      "path": "tables/slices_az_az_off_boresight.csv",
+      "rows": 24,
+      "columns": [
+        "model",
+        "f_mid",
+        "n",
+        "w1"
+      ]
+    },
+    "slices_az_rx_elevation_deg": {
+      "path": "tables/slices_az_rx_elevation_deg.csv",
+      "rows": 24,
+      "columns": [
+        "model",
+        "f_mid",
+        "n",
+        "w1"
+      ]
+    },
+    "slices_az_nn_norm_range_sep": {
+      "path": "tables/slices_az_nn_norm_range_sep.csv",
+      "rows": 24,
+      "columns": [
+        "model",
+        "f_mid",
+        "n",
+        "w1"
+      ]
+    },
+    "slices_el_az_off_boresight": {
+      "path": "tables/slices_el_az_off_boresight.csv",
+      "rows": 24,
+      "columns": [
+        "model",
+        "f_mid",
+        "n",
+        "w1"
+      ]
+    },
+    "slices_el_rx_elevation_deg": {
+      "path": "tables/slices_el_rx_elevation_deg.csv",
+      "rows": 24,
+      "columns": [
+        "model",
+        "f_mid",
+        "n",
+        "w1"
+      ]
+    },
+    "slices_el_nn_norm_range_sep": {
+      "path": "tables/slices_el_nn_norm_range_sep.csv",
+      "rows": 24,
+      "columns": [
+        "model",
+        "f_mid",
+        "n",
+        "w1"
+      ]
+    },
+    "scores": {
+      "path": "tables/scores.csv",
+      "rows": 12,
+      "columns": [
+        "model",
+        "axis",
+        "metric",
+        "value",
+        "lo",
+        "hi"
+      ]
+    },
+    "angle_table": {
+      "path": "tables/angle_table.csv",
+      "rows": 6,
+      "columns": [
+        "axis",
+        "model",
+        "w1",
+        "w1_lo",
+        "w1_hi",
+        "w1_null_p"
+      ]
+    }
+  },
+  "figures": {
+    "w1_null_angle_model_az": {
+      "path": "figures/w1_null_angle_model_az.png",
+      "caption": "Real azimuth error's mean W1 to the 30 angle model draws against each draw's mean W1 to the others"
+    },
+    "marginals_az": {
+      "path": "figures/marginals_az.png",
+      "caption": "ISAC azimuth error against each model's pooled draws (0.1% to 99.9% of ISAC)"
+    },
+    "slices_az_az_off_boresight_w1": {
+      "path": "figures/slices_az_az_off_boresight_w1.png",
+      "caption": "W1 of azimuth error in 8 equal mass bins of az_off_boresight, no CI"
+    },
+    "slices_az_rx_elevation_deg_w1": {
+      "path": "figures/slices_az_rx_elevation_deg_w1.png",
+      "caption": "W1 of azimuth error in 8 equal mass bins of rx_elevation_deg, no CI"
+    },
+    "slices_az_nn_norm_range_sep_w1": {
+      "path": "figures/slices_az_nn_norm_range_sep_w1.png",
+      "caption": "W1 of azimuth error in 8 equal mass bins of nn_norm_range_sep, no CI"
+    },
+    "w1_null_angle_model_el": {
+      "path": "figures/w1_null_angle_model_el.png",
+      "caption": "Real elevation error's mean W1 to the 30 angle model draws against each draw's mean W1 to the others"
+    },
+    "marginals_el": {
+      "path": "figures/marginals_el.png",
+      "caption": "ISAC elevation error against each model's pooled draws (0.1% to 99.9% of ISAC)"
+    },
+    "slices_el_az_off_boresight_w1": {
+      "path": "figures/slices_el_az_off_boresight_w1.png",
+      "caption": "W1 of elevation error in 8 equal mass bins of az_off_boresight, no CI"
+    },
+    "slices_el_rx_elevation_deg_w1": {
+      "path": "figures/slices_el_rx_elevation_deg_w1.png",
+      "caption": "W1 of elevation error in 8 equal mass bins of rx_elevation_deg, no CI"
+    },
+    "slices_el_nn_norm_range_sep_w1": {
+      "path": "figures/slices_el_nn_norm_range_sep_w1.png",
+      "caption": "W1 of elevation error in 8 equal mass bins of nn_norm_range_sep, no CI"
+    }
+  }
+}

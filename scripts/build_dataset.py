@@ -1,4 +1,12 @@
+"""
+Build the feature caches from data/raw.
+
+    uv run python -m scripts.build_dataset                                       # into data/feature_cache/
+    uv run python -m scripts.build_dataset --cache-dir data/feature_cache_extreme/
+"""
+import argparse
 import sys
+from pathlib import Path
 import polars as pl
 from src.feature_building.nn import build_nn_features
 from src.feature_building.geo import build_geometry_features
@@ -11,6 +19,11 @@ PATH = "data/raw"
 csvs = ["target", "detection", "error", "snr"]
 KEYS = ['scenario_id', 'drop_id', 'target_id']
 
+# parse_known_args: scripts/train.py runs this file with its own arguments still in sys.argv
+_parser = argparse.ArgumentParser(description = "Build the feature caches from data/raw")
+_parser.add_argument("--cache-dir", default = "data/feature_cache/", help = "output directory (default data/feature_cache/)")
+CACHE_DIR = _parser.parse_known_args()[0].cache_dir.rstrip("/") + "/"
+Path(CACHE_DIR).mkdir(parents = True, exist_ok = True)
 
 
 
@@ -39,26 +52,26 @@ merged_raw = (target
                 .join(snr_features, on = KEYS, how = "left"))
 
 merged = pl.concat([merged_raw, geo_features, angle_features, nn_features], how = "horizontal")
-merged.write_csv("data/feature_cache/all_labels_features.csv")
+merged.write_csv(CACHE_DIR + "all_labels_features.csv")
 
 
 
 
 # For selecting / pre loading individual model features
 
-features = pl.read_csv("data/feature_cache/all_labels_features.csv")
+features = pl.read_csv(CACHE_DIR + "all_labels_features.csv")
 indep_features = process_indep_features(features)
-indep_features.write_csv("data/feature_cache/indep_features.csv")
+indep_features.write_csv(CACHE_DIR + "indep_features.csv")
 
 pairs = process_pair_features(features)
-pairs.write_csv("data/feature_cache/pair_features.csv")
+pairs.write_csv(CACHE_DIR + "pair_features.csv")
 
 pos = process_pos_features(features)
-pos.write_csv("data/feature_cache/pos_features.csv")
+pos.write_csv(CACHE_DIR + "pos_features.csv")
 
 # Loading / caching full classifier features
 
-features = pl.read_csv("data/feature_cache/all_labels_features.csv")
+features = pl.read_csv(CACHE_DIR + "all_labels_features.csv")
 
 class_features = process_classifier_features(features)
-class_features.write_csv("data/feature_cache/full_class_features.csv")
+class_features.write_csv(CACHE_DIR + "full_class_features.csv")

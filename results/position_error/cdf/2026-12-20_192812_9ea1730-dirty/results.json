@@ -1,0 +1,245 @@
+{
+  "scalars": [
+    {
+      "model": "ISAC (truth)",
+      "metric": "p50",
+      "value": 2.96366981600899
+    },
+    {
+      "model": "ISAC (truth)",
+      "metric": "p67",
+      "value": 3.69334924627588
+    },
+    {
+      "model": "ISAC (truth)",
+      "metric": "p90",
+      "value": 5.27927142281799
+    },
+    {
+      "model": "ISAC (truth)",
+      "metric": "p95",
+      "value": 6.1588277337056
+    },
+    {
+      "model": "ISAC (truth)",
+      "metric": "p99",
+      "value": 10.597195902213187
+    },
+    {
+      "model": "ISAC (truth)",
+      "metric": "p50_minus_isac",
+      "value": 0.0
+    },
+    {
+      "model": "ISAC (truth)",
+      "metric": "p67_minus_isac",
+      "value": 0.0
+    },
+    {
+      "model": "ISAC (truth)",
+      "metric": "p90_minus_isac",
+      "value": 0.0
+    },
+    {
+      "model": "ISAC (truth)",
+      "metric": "p95_minus_isac",
+      "value": 0.0
+    },
+    {
+      "model": "ISAC (truth)",
+      "metric": "p99_minus_isac",
+      "value": 0.0
+    },
+    {
+      "model": "climatology",
+      "metric": "p50",
+      "value": 2.95616105448929
+    },
+    {
+      "model": "climatology",
+      "metric": "p67",
+      "value": 3.72491591878015
+    },
+    {
+      "model": "climatology",
+      "metric": "p90",
+      "value": 5.27447621569526
+    },
+    {
+      "model": "climatology",
+      "metric": "p95",
+      "value": 6.11384783983033
+    },
+    {
+      "model": "climatology",
+      "metric": "p99",
+      "value": 9.95001152374646
+    },
+    {
+      "model": "climatology",
+      "metric": "p50_minus_isac",
+      "value": -0.007508761519700258
+    },
+    {
+      "model": "climatology",
+      "metric": "p67_minus_isac",
+      "value": 0.03156667250426981
+    },
+    {
+      "model": "climatology",
+      "metric": "p90_minus_isac",
+      "value": -0.004795207122730183
+    },
+    {
+      "model": "climatology",
+      "metric": "p95_minus_isac",
+      "value": -0.04497989387526946
+    },
+    {
+      "model": "climatology",
+      "metric": "p99_minus_isac",
+      "value": -0.6471843784667275
+    },
+    {
+      "model": "quantile regressor",
+      "metric": "p50",
+      "value": 2.9740513188518163
+    },
+    {
+      "model": "quantile regressor",
+      "metric": "p67",
+      "value": 3.690647993893889
+    },
+    {
+      "model": "quantile regressor",
+      "metric": "p90",
+      "value": 5.181210063056481
+    },
+    {
+      "model": "quantile regressor",
+      "metric": "p95",
+      "value": 5.913530755040368
+    },
+    {
+      "model": "quantile regressor",
+      "metric": "p99",
+      "value": 8.235098833099796
+    },
+    {
+      "model": "quantile regressor",
+      "metric": "p50_minus_isac",
+      "value": 0.01038150284282624
+    },
+    {
+      "model": "quantile regressor",
+      "metric": "p67_minus_isac",
+      "value": -0.002701252381990926
+    },
+    {
+      "model": "quantile regressor",
+      "metric": "p90_minus_isac",
+      "value": -0.09806135976150898
+    },
+    {
+      "model": "quantile regressor",
+      "metric": "p95_minus_isac",
+      "value": -0.24529697866523215
+    },
+    {
+      "model": "quantile regressor",
+      "metric": "p99_minus_isac",
+      "value": -2.362097069113391
+    },
+    {
+      "model": "position model",
+      "metric": "p50",
+      "value": 2.965113603053858
+    },
+    {
+      "model": "position model",
+      "metric": "p67",
+      "value": 3.6965784888839894
+    },
+    {
+      "model": "position model",
+      "metric": "p90",
+      "value": 5.285420523206945
+    },
+    {
+      "model": "position model",
+      "metric": "p95",
+      "value": 6.173591728608521
+    },
+    {
+      "model": "position model",
+      "metric": "p99",
+      "value": 9.936742055138879
+    },
+    {
+      "model": "position model",
+      "metric": "p50_minus_isac",
+      "value": 0.0014437870448680279
+    },
+    {
+      "model": "position model",
+      "metric": "p67_minus_isac",
+      "value": 0.003229242608109306
+    },
+    {
+      "model": "position model",
+      "metric": "p90_minus_isac",
+      "value": 0.006149100388954665
+    },
+    {
+      "model": "position model",
+      "metric": "p95_minus_isac",
+      "value": 0.01476399490292124
+    },
+    {
+      "model": "position model",
+      "metric": "p99_minus_isac",
+      "value": -0.660453847074308
+    }
+  ],
+  "notes": [
+    "climatology: largest |percentile - ISAC| at p99: -0.647 m (-6.1% of ISAC's 10.597 m).",
+    "quantile regressor: largest |percentile - ISAC| at p99: -2.362 m (-22.3% of ISAC's 10.597 m).",
+    "position model: largest |percentile - ISAC| at p99: -0.660 m (-6.2% of ISAC's 10.597 m).",
+    "Run from a working tree with uncommitted changes (spec.json environment.git lists the changed files)."
+  ],
+  "tables": {
+    "percentiles": {
+      "path": "tables/percentiles.csv",
+      "rows": 4,
+      "columns": [
+        "model",
+        "n_samples",
+        "p50",
+        "p50_minus_isac",
+        "p50_rel_diff",
+        "p67",
+        "p67_minus_isac",
+        "p67_rel_diff",
+        "p90",
+        "p90_minus_isac",
+        "p90_rel_diff",
+        "p95",
+        "p95_minus_isac",
+        "p95_rel_diff",
+        "p99",
+        "p99_minus_isac",
+        "p99_rel_diff"
+      ]
+    }
+  },
+  "figures": {
+    "cdf_3d_error_model": {
+      "path": "figures/cdf_3d_error_model.png",
+      "caption": "ECDF of 3D error: ISAC (truth), position model, x axis clipped at the largest 99.9th percentile"
+    },
+    "cdf_3d_error_all": {
+      "path": "figures/cdf_3d_error_all.png",
+      "caption": "ECDF of 3D error: ISAC (truth), position model, quantile regressor, climatology, x axis clipped at the largest 99.9th percentile"
+    }
+  }
+}

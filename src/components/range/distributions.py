@@ -92,16 +92,37 @@ class BulkModel(Component):
         return outputs
 
     
+# far+ errors are resampled within quintiles of nn_norm_range_sep. Isolated targets (null separation) are given the
+# largest separation in the far+ training pool, both when fitting and when sampling, so they land in the top quintile.
+# The breaks are fixed at fit time and reused when sampling, so a target's quintile is assigned the same way as the
+# pool's. Breaks are data points (nearest interpolation), deduplicated, and below the max, so no quintile is empty.
+FAR_PLUS_QUANTILES = (0.2, 0.4, 0.6, 0.8)
+
+def far_plus_breaks(separation : pl.Series) -> np.ndarray:
+    breaks = np.unique([separation.quantile(p, interpolation = "nearest") for p in FAR_PLUS_QUANTILES])
+    return breaks[breaks < separation.max()]
+
+
+def far_plus_quintile(separation, breaks) -> np.ndarray:
+    "1 + the number of breaks strictly below each separation: bins are (b[i-1], b[i]]"
+    return 1 + np.searchsorted(breaks, separation, side = "left")
+
+
 class NonBulkModel(Component):
     def __init__ (self, distributions = None):
         self.distributions = distributions
+        self.far_plus_fill = None       # null nn_norm_range_sep in far+ is replaced by this (max of the far+ pool)
+        self.far_plus_breaks = None
 
     def describe(self):
         out = {"settings" : {"regions" : REGION_NAMES[1:],
                              "sampling" : "empirical resampling per region + jitter (src/components/range/jitter.py), "
-                                          "far+ resampled within nn_norm_range_sep quintiles"}}
+                                          "far+ resampled within nn_norm_range_sep quintiles, null separation set to "
+                                          "the far+ pool's max"}}
         if self.distributions is not None:
-            out["fitted"] = {"rows_per_region" : {r : d.height for r, d in zip(REGION_NAMES[1:], self.distributions)}}
+            out["fitted"] = {"rows_per_region" : {r : d.height for r, d in zip(REGION_NAMES[1:], self.distributions)},
+                             "far_plus_fill" : self.far_plus_fill,
+                             "far_plus_breaks" : [float(b) for b in self.far_plus_breaks]}
         return out
 
     def fit(self, X, y, regions = REGION_NAMES[1:]):
@@ -113,15 +134,12 @@ class NonBulkModel(Component):
                 pl.col("region_txt") == region
             )
             if region == "far+":
+                separation = distr["nn_norm_range_sep"].cast(pl.Float64)
+                self.far_plus_fill = separation.max()
+                separation = separation.fill_null(self.far_plus_fill)
+                self.far_plus_breaks = far_plus_breaks(separation)
                 distr = distr.with_columns(
-                    pl.col("nn_norm_range_sep")
-                    .cast(pl.Float64)
-                    .fill_null(float("inf"))
-                    .qcut(5, labels=["1", "2", "3", "4", "5"], allow_duplicates=True)
-                    .cast(pl.String)
-                    .cast(pl.Int8)
-                    .alias("quintile"),
-                    pl.col("range_error_m"))
+                    pl.Series("quintile", far_plus_quintile(separation.to_numpy(), self.far_plus_breaks)).cast(pl.Int8))
             distributions.append(distr)
         self.distributions = distributions
         return self
@@ -129,7 +147,7 @@ class NonBulkModel(Component):
     def predict_proba(self):
         print("No probabilities to predict")
         return
-    
+
     def sample(self, df, rng):
         distributions = self.distributions
         df = df.select(["nn_norm_range_sep", "region"]).to_numpy()
@@ -138,8 +156,8 @@ class NonBulkModel(Component):
             type = int(type)
             distr = distributions[type-1]
             if type == 3:
-                breaks = [distr.get_column("nn_norm_range_sep").quantile(p) for p in (0.2, 0.4, 0.6, 0.8)]
-                q = 1 + sum(nn_dist > b for b in breaks)
+                separation = self.far_plus_fill if np.isnan(nn_dist) else nn_dist
+                q = far_plus_quintile(separation, self.far_plus_breaks)
                 quintile_df = distr.filter(pl.col("quintile") == q)
                 error = rng.choice(quintile_df["range_error_m"].to_numpy().ravel())
             else:

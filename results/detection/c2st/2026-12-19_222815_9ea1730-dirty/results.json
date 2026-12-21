@@ -1,0 +1,145 @@
+{
+  "scalars": [
+    {
+      "model": "constant",
+      "metric": "c2st_auc",
+      "value": 0.6176037566403734
+    },
+    {
+      "model": "constant",
+      "metric": "c2st_acc",
+      "value": 0.5771131732902965
+    },
+    {
+      "model": "constant",
+      "metric": "c2st_null_95",
+      "value": 0.5051762435541582
+    },
+    {
+      "model": "constant",
+      "metric": "c2st_p_value",
+      "value": 0.0196078431372549
+    },
+    {
+      "model": "mlp",
+      "metric": "c2st_auc",
+      "value": 0.5320049785427218
+    },
+    {
+      "model": "mlp",
+      "metric": "c2st_acc",
+      "value": 0.5168952995763567
+    },
+    {
+      "model": "mlp",
+      "metric": "c2st_null_95",
+      "value": 0.5055359259899408
+    },
+    {
+      "model": "mlp",
+      "metric": "c2st_p_value",
+      "value": 0.0196078431372549
+    },
+    {
+      "model": "full classifier",
+      "metric": "c2st_auc",
+      "value": 0.5095972224149676
+    },
+    {
+      "model": "full classifier",
+      "metric": "c2st_acc",
+      "value": 0.505144240468025
+    },
+    {
+      "model": "full classifier",
+      "metric": "c2st_null_95",
+      "value": 0.5032807566190888
+    },
+    {
+      "model": "full classifier",
+      "metric": "c2st_p_value",
+      "value": 0.0196078431372549
+    }
+  ],
+  "notes": [
+    "C2ST p value at its floor 1/(50 + 1) = 0.0196 for: constant, mlp, full classifier.",
+    "constant: detected rank 5 of 23, nn_detected rank 6 of 23 by gain; null AUC range [0.4949, 0.5075].",
+    "mlp: detected rank 10 of 23, nn_detected rank 11 of 23 by gain; null AUC range [0.4956, 0.5081].",
+    "full classifier: detected rank 14 of 23, nn_detected rank 16 of 23 by gain; null AUC range [0.4936, 0.5059].",
+    "constant predicts 0.9245 for every non mutual target and the pair outcome frequencies [0.0070, 0.1097, 0.1097, 0.7737] for every mutual pair (marginal 0.8833), so its simulated detections ignore every feature.",
+    "Run from a working tree with uncommitted changes (spec.json environment.git lists the changed files)."
+  ],
+  "tables": {
+    "c2st": {
+      "path": "tables/c2st.csv",
+      "rows": 3,
+      "columns": [
+        "model",
+        "auc",
+        "acc",
+        "null_mean",
+        "null_95",
+        "p_value"
+      ]
+    },
+    "c2st_null_aucs": {
+      "path": "tables/c2st_null_aucs.csv",
+      "rows": 150,
+      "columns": [
+        "model",
+        "draw",
+        "null_auc"
+      ]
+    },
+    "c2st_importance_constant": {
+      "path": "tables/c2st_importance_constant.csv",
+      "rows": 23,
+      "columns": [
+        "feature",
+        "gain"
+      ]
+    },
+    "c2st_importance_mlp": {
+      "path": "tables/c2st_importance_mlp.csv",
+      "rows": 23,
+      "columns": [
+        "feature",
+        "gain"
+      ]
+    },
+    "c2st_importance_full_classifier": {
+      "path": "tables/c2st_importance_full_classifier.csv",
+      "rows": 23,
+      "columns": [
+        "feature",
+        "gain"
+      ]
+    }
+  },
+  "figures": {
+    "c2st_null_constant": {
+      "path": "figures/c2st_null_constant.png",
+      "caption": "Out of fold AUC of real vs constant against 50 AUCs of two independent constant draws against each other"
+    },
+    "c2st_importance_constant": {
+      "path": "figures/c2st_importance_constant.png",
+      "caption": "Mean gain per feature over the 5 fold discriminators, real vs constant"
+    },
+    "c2st_null_mlp": {
+      "path": "figures/c2st_null_mlp.png",
+      "caption": "Out of fold AUC of real vs mlp against 50 AUCs of two independent mlp draws against each other"
+    },
+    "c2st_importance_mlp": {
+      "path": "figures/c2st_importance_mlp.png",
+      "caption": "Mean gain per feature over the 5 fold discriminators, real vs mlp"
+    },
+    "c2st_null_full_classifier": {
+      "path": "figures/c2st_null_full_classifier.png",
+      "caption": "Out of fold AUC of real vs full classifier against 50 AUCs of two independent full classifier draws against each other"
+    },
+    "c2st_importance_full_classifier": {
+      "path": "figures/c2st_importance_full_classifier.png",
+      "caption": "Mean gain per feature over the 5 fold discriminators, real vs full classifier"
+    }
+  }
+}

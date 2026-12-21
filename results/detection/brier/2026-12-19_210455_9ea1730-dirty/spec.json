@@ -1,0 +1,387 @@
+{
+  "settings": {
+    "n_bins": 15,
+    "n_boot": 1000,
+    "bootstrap_seed": 42,
+    "alpha": 0.05,
+    "reference": "constant",
+    "branches": [
+      "non_mutual",
+      "mutual",
+      "pooled"
+    ],
+    "bootstrap_groups": "(scenario_id, drop_id)"
+  },
+  "data": {
+    "train": {
+      "rows": 40085,
+      "n_scenarios": 5,
+      "n_drops": 18266,
+      "targets_per_drop": {
+        "1": 7965,
+        "2": 3984,
+        "3": 2705,
+        "4": 2023,
+        "5": 1589
+      }
+    },
+    "test": {
+      "rows": 9914,
+      "n_scenarios": 5,
+      "n_drops": 4567,
+      "targets_per_drop": {
+        "1": 2035,
+        "2": 1016,
+        "3": 628,
+        "4": 477,
+        "5": 411
+      },
+      "n_non_mutual_targets": 4146,
+      "n_mutual_targets": 5768,
+      "n_mutual_pairs": 2884,
+      "detection_rate": {
+        "non_mutual": 0.9312590448625181,
+        "mutual": 0.8776005547850209,
+        "pooled": 0.900040346984063
+      }
+    }
+  },
+  "models": {
+    "constant": {
+      "class": "src.evaluation.baselines.detection_classes.ConstantClassifier",
+      "settings": {
+        "error_cols": [
+          "range_error_m",
+          "rx_azimuth_error_deg",
+          "rx_elevation_error_deg"
+        ],
+        "sampling": "Bernoulli(rate), errors ~ multivariate normal(mean, cov) of detected rows"
+      },
+      "fitted": {
+        "rate": 0.9013346638393414,
+        "mean": [
+          0.32192798952031787,
+          -0.0025425609094397034,
+          0.007385504042528231
+        ]
+      },
+      "path": "src/evaluation/baselines/models/constant.joblib",
+      "sha256": "f3c7a5b1763ed1ea97bd0af4b0d53033ab0ed33e124e2bbe93dcf1356b18698c",
+      "modified": "2026-12-19T18:35:11",
+      "role": "B1, BSS reference, pairs as product of marginals"
+    },
+    "mlp": {
+      "class": "src.evaluation.baselines.detection_classes.MLP",
+      "params": {
+        "hidden_layer_sizes": [
+          64,
+          64
+        ],
+        "activation": "tanh",
+        "learning_rate_init": 0.001,
+        "batch_size": 512,
+        "max_iter": 200,
+        "early_stopping": true,
+        "validation_fraction": 0.1,
+        "n_iter_no_change": 20,
+        "random_state": 42
+      },
+      "settings": {
+        "features": [
+          "bistatic_range_m",
+          "log_R",
+          "az_off_boresight",
+          "rx_elevation_deg",
+          "radial_velocity",
+          "abs_bistatic_doppler_hz",
+          "speed",
+          "abs_frac_u",
+          "abs_frac_v",
+          "n_mpc",
+          "rss_max",
+          "rss_total_db",
+          "k_factor_db",
+          "dom_excess_delay",
+          "rms_delay_spread",
+          "aoa_spread_w",
+          "zoa_spread_w",
+          "first_rss_minus_dom",
+          "n_targets",
+          "nn_norm_range_sep",
+          "nn_norm_ang_sep"
+        ]
+      },
+      "fitted": {
+        "pipeline": {
+          "class": "sklearn.pipeline.Pipeline",
+          "steps": {
+            "simpleimputer": {
+              "class": "sklearn.impute._base.SimpleImputer",
+              "params": {
+                "add_indicator": true,
+                "copy": true,
+                "fill_value": null,
+                "keep_empty_features": false,
+                "missing_values": null,
+                "strategy": "mean"
+              },
+              "fitted": {
+                "n_features_in_": 21
+              }
+            },
+            "standardscaler": {
+              "class": "sklearn.preprocessing._data.StandardScaler",
+              "params": {
+                "copy": true,
+                "with_mean": true,
+                "with_std": true
+              },
+              "fitted": {
+                "n_features_in_": 23
+              }
+            },
+            "mlpclassifier": {
+              "class": "sklearn.neural_network._multilayer_perceptron.MLPClassifier",
+              "params": {
+                "activation": "tanh",
+                "alpha": 0.0001,
+                "batch_size": 512,
+                "beta_1": 0.9,
+                "beta_2": 0.999,
+                "early_stopping": true,
+                "epsilon": 1e-08,
+                "hidden_layer_sizes": [
+                  64,
+                  64
+                ],
+                "learning_rate": "constant",
+                "learning_rate_init": 0.001,
+                "max_fun": 15000,
+                "max_iter": 200,
+                "momentum": 0.9,
+                "n_iter_no_change": 20,
+                "nesterovs_momentum": true,
+                "power_t": 0.5,
+                "random_state": 42,
+                "shuffle": true,
+                "solver": "adam",
+                "tol": 0.0001,
+                "validation_fraction": 0.1,
+                "verbose": false,
+                "warm_start": false
+              },
+              "fitted": {
+                "classes_": [
+                  0,
+                  1
+                ],
+                "n_features_in_": 23
+              }
+            }
+          }
+        }
+      },
+      "path": "src/evaluation/baselines/models/MLP.joblib",
+      "sha256": "3aded44c31b62871ebb7e87a46a6c6841fba66ef8456bcaaa74d6eccbf2eec31",
+      "modified": "2026-12-19T21:01:01",
+      "role": "B4, pairs as product of marginals"
+    },
+    "full classifier": {
+      "class": "src.components.detection.FullClassifier",
+      "settings": {
+        "match_cols": [
+          "scenario_id",
+          "drop_id",
+          "nn_norm_range_sep"
+        ],
+        "indep_callbacks": [
+          {
+            "type": "EarlyStoppingCallback",
+            "stopping_rounds": 200,
+            "first_metric_only": false,
+            "min_delta": 0.0
+          },
+          {
+            "type": "LogEvaluationCallback",
+            "period": 20
+          }
+        ],
+        "pair_callbacks": [
+          {
+            "type": "EarlyStoppingCallback",
+            "stopping_rounds": 200,
+            "first_metric_only": false,
+            "min_delta": 0.0
+          },
+          {
+            "type": "LogEvaluationCallback",
+            "period": 20
+          }
+        ]
+      },
+      "parts": {
+        "indep_model": {
+          "class": "src.components.detection.IndepClassifier",
+          "params": {
+            "objective": "binary",
+            "metric": [
+              "auc",
+              "average_precision"
+            ],
+            "learning_rate": 0.03,
+            "num_leaves": 63,
+            "min_data_in_leaf": 50,
+            "feature_fraction": 0.65,
+            "bagging_fraction": 0.8,
+            "bagging_freq": 1,
+            "lambda_l2": 1.0,
+            "verbosity": -1,
+            "seed": 42,
+            "num_boost_round": 5000,
+            "device": "cpu",
+            "deterministic": true,
+            "force_row_wise": true
+          },
+          "fitted": {
+            "best_iteration": 75,
+            "num_trees": 75,
+            "features": [
+              "bistatic_range_m",
+              "log_R",
+              "az_off_boresight",
+              "rx_elevation_deg",
+              "radial_velocity",
+              "abs_bistatic_doppler_hz",
+              "speed",
+              "abs_frac_u",
+              "abs_frac_v",
+              "n_mpc",
+              "rss_max",
+              "rss_total_db",
+              "k_factor_db",
+              "dom_excess_delay",
+              "rms_delay_spread",
+              "aoa_spread_w",
+              "zoa_spread_w",
+              "first_rss_minus_dom",
+              "n_targets",
+              "nn_norm_range_sep",
+              "nn_norm_ang_sep"
+            ]
+          }
+        },
+        "pair_model": {
+          "class": "src.components.detection.PairClassifier",
+          "params": {
+            "objective": "multiclass",
+            "num_class": 4,
+            "metric": "multi_logloss",
+            "learning_rate": 0.03,
+            "num_leaves": 63,
+            "min_data_in_leaf": 50,
+            "feature_fraction": 0.65,
+            "bagging_fraction": 0.8,
+            "bagging_freq": 1,
+            "lambda_l2": 1.0,
+            "verbosity": -1,
+            "seed": 42,
+            "num_boost_round": 5000,
+            "device": "cpu",
+            "deterministic": true,
+            "force_row_wise": true
+          },
+          "fitted": {
+            "best_iteration": 174,
+            "num_trees": 696,
+            "features": [
+              "bistatic_range_m_a",
+              "bistatic_range_m_b",
+              "rx_elevation_deg_a",
+              "rx_elevation_deg_b",
+              "log_R_a",
+              "log_R_b",
+              "az_off_boresight_a",
+              "az_off_boresight_b",
+              "radial_velocity_a",
+              "radial_velocity_b",
+              "abs_bistatic_doppler_hz_a",
+              "abs_bistatic_doppler_hz_b",
+              "speed_a",
+              "speed_b",
+              "abs_frac_u_a",
+              "abs_frac_u_b",
+              "abs_frac_v_a",
+              "abs_frac_v_b",
+              "n_mpc_a",
+              "n_mpc_b",
+              "rss_max_a",
+              "rss_max_b",
+              "rss_total_db_a",
+              "rss_total_db_b",
+              "k_factor_db_a",
+              "k_factor_db_b",
+              "dom_excess_delay_a",
+              "dom_excess_delay_b",
+              "rms_delay_spread_a",
+              "rms_delay_spread_b",
+              "aoa_spread_w_a",
+              "aoa_spread_w_b",
+              "zoa_spread_w_a",
+              "zoa_spread_w_b",
+              "first_rss_minus_dom_a",
+              "first_rss_minus_dom_b",
+              "n_targets",
+              "nn_norm_range_sep",
+              "nn_norm_ang_sep"
+            ]
+          }
+        }
+      },
+      "path": "models/full_classifier.joblib",
+      "sha256": "fae935674260d53ee8acfad2300b1d9ddeb1fa885b0385187ab92f93c88480e2",
+      "modified": "2026-12-19T20:34:14",
+      "role": "ours"
+    }
+  },
+  "extra": {
+    "feature_file": {
+      "path": "data/feature_cache/full_class_features.csv",
+      "sha256": "89d2f25364bd9d34d5daef5175236f8d6b07c17d109ea1761fa5732cc5778fd5"
+    },
+    "split": {
+      "method": "GroupShuffleSplit by (scenario_id, drop_id) via group_split",
+      "test_size": 0.2,
+      "random_state": 42
+    }
+  },
+  "environment": {
+    "timestamp": "2026-12-19T21:04:55",
+    "python": "3.12.3",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "numpy": "2.5.2",
+      "polars": "1.44.1",
+      "scikit-learn": "1.9.0",
+      "lightgbm": "4.7.0.99",
+      "plotly": "7.0.0",
+      "kaleido": "1.5.2",
+      "scipy": "1.18.1",
+      "shap": "0.52.0"
+    },
+    "git": {
+      "commit": "9ea1730a21c38daf337711a19bb402680659fd1c",
+      "short": "9ea1730",
+      "branch": "main",
+      "dirty": true,
+      "changed_files": [
+        "scripts/detection_testing.py",
+        "scripts/pd_vs_distance.py",
+        "src/evaluation/baselines/detection_classes.py",
+        "src/evaluation/baselines/models/MDN.joblib",
+        "src/evaluation/suites/detection_tests.py"
+      ],
+      "changed_sha256": "acc1222154d978a2d8708043f9f9b9ed51eddadc4198925a3ca51f5ab55e7df2",
+      "n_untracked": 2
+    }
+  }
+}

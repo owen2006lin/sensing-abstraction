@@ -1,19 +1,53 @@
 from src.data.load import load_class, load_pos, group_split, split_pairs, FEATURE_COLS, SHARED_FEATURES
 from src.components.detection import FullClassifier, MATCH_COLS
-from src.evaluation.baselines.detection_classes import ConstantClassifier, MDNClassifier, ERROR_COLS
+from src.evaluation.baselines.detection_classes import ConstantClassifier, BranchRateClassifier, MLP, ERROR_COLS, MAX_FILL_COLS
 from src.evaluation.suites.c2st_classes import C2ST
 from src.data.features import IndepFeature
 from src.feature_building.feature_selector import indep_mutual_split, process_pair_features
 from sklearn.metrics import roc_auc_score
+import re
 import numpy as np
 import polars as pl
 import plotly.graph_objects as go
 
 
-MODEL_PATH = "models/full_classifier.joblib"
-MLP_PATH = "src/evaluation/baselines/models/MDN.joblib"
+# Extreme fill (the agreed encoding) : feature cache rebuilt with isolated targets' neighbour features at their
+# "infinitely far" values (src/feature_building/nn.py), and every model trained on it
+EXTREME_CACHE_PATH = "data/feature_cache_extreme/"
+EXTREME_MODEL_PATH = "models/extreme/full_classifier.joblib"
+EXTREME_BRANCH_RATE_PATH = "src/evaluation/baselines/models/extreme/branch_rate.joblib"
+EXTREME_MLP_PATH = "src/evaluation/baselines/models/extreme/MLP.joblib"
 
-tags, labels, features = load_class()
+# Feature ablations of the full classifier on the extreme fill cache (groups : FEATURE_GROUPS in src/data/features.py),
+# each trained by scripts/train.py --only detection --cache-dir data/feature_cache_extreme/ --out <its folder> <recipe>
+# snr channel only : the SNR / channel block alone, no geometry and no neighbour features (_a / _b of it for pairs)
+ABLATION_MODEL_PATHS = {
+    "no snr channel" : "models/extreme/no_snr_channel/full_classifier.joblib",
+    "no nn distance" : "models/extreme/no_nn_distance/full_classifier.joblib",
+    "snr channel only" : "models/extreme/snr_channel_only/full_classifier.joblib",
+}
+ABLATION_RECIPES = {
+    "no snr channel" : "--drop-features snr_channel",
+    "no nn distance" : "--drop-features nn_distance",
+    "snr channel only" : "--keep-features snr_channel --indep-metric binary_logloss",   # AUC stopping halts at 28 trees, squeezed probabilities
+}
+
+# Null cache (before 2026-12-19) : isolated targets' neighbour features were null (nn.py's fill was overwritten),
+# MLPs mean imputed them with a missing flag. Kept so the earlier records stay reproducible (combined_detection)
+NULL_CACHE_PATH = "data/feature_cache/"
+NULL_MODEL_PATH = "models/full_classifier.joblib"
+NULL_BRANCH_RATE_PATH = "src/evaluation/baselines/models/branch_rate.joblib"
+NULL_MLP_PATH = "src/evaluation/baselines/models/MLP.joblib"
+MLP_MAXFILL_PATH = "src/evaluation/baselines/models/MLP_maxfill.joblib"   # null cache MLP with separations max filled
+CONSTANT_PATH = "src/evaluation/baselines/models/constant.joblib"          # B1, one pooled rate (not in cached_models)
+
+# Detection defaults : the extreme fill cache and models. Detection only, the position pipeline keeps CACHE_PATH
+DETECTION_CACHE_PATH = EXTREME_CACHE_PATH
+MODEL_PATH = EXTREME_MODEL_PATH
+BRANCH_RATE_PATH = EXTREME_BRANCH_RATE_PATH       # the paper's "Constant", per branch rates
+MLP_PATH = EXTREME_MLP_PATH
+
+tags, labels, features = load_class(path = DETECTION_CACHE_PATH)
 [X, X_val, y, y_val, t, t_val] = group_split(tags, labels, features, return_tags = True)
 
 full_classifier = FullClassifier.load(MODEL_PATH)
@@ -395,7 +429,7 @@ def plot_slices(slices : pl.DataFrame, feature : str):
 
 #--------------------------------------------------------------------------------------------------------------------#
 
-# (8) Baselines B1 (ConstantClassifier) and B4 (MDNClassifier) from src.evaluation.baselines.detection_classes
+# (8) Baselines B1 (ConstantClassifier) and B4 (MLP) from src.evaluation.baselines.detection_classes
 # Both output a per point P(detected) with no pair coupling, so convert them into the FullClassifier
 # (indep_preds, pair_preds) format with the pair joint = product of marginals (independence)
 
@@ -410,10 +444,19 @@ def to_branch_preds(model : FullClassifier, X, point_preds, n_indep : int, n_pai
     p_b = np.zeros(n_pairs)
     p_a[pair_idx[slot == 0]] = point_preds[mutual][slot == 0]
     p_b[pair_idx[slot == 1]] = point_preds[mutual][slot == 1]
+    return point_preds[~mutual], product_of_marginals(p_a, p_b)
 
-    # same encoding as split_pairs : 0 neither, 1 only b, 2 only a, 3 both
-    pair_preds = np.stack([(1 - p_a) * (1 - p_b), (1 - p_a) * p_b, p_a * (1 - p_b), p_a * p_b], axis = 1)
-    return point_preds[~mutual], pair_preds
+
+# 4 class joint of two independent targets, same encoding as split_pairs : 0 neither, 1 only b, 2 only a, 3 both
+def product_of_marginals(p_a, p_b):
+    p_a, p_b = np.asarray(p_a), np.asarray(p_b)
+    return np.stack([(1 - p_a) * (1 - p_b), (1 - p_a) * p_b, p_a * (1 - p_b), p_a * p_b], axis = 1)
+
+
+# A pair joint rebuilt as the product of its own marginals : same per target P(detected), correlation removed
+def independent_pairs(pair_preds):
+    pair_preds = np.asarray(pair_preds)
+    return product_of_marginals(pair_preds[:, 2] + pair_preds[:, 3], pair_preds[:, 1] + pair_preds[:, 3])
 
 
 # Baselines also learn the error distribution, so attach the load_pos() errors to the detection labels (null if missed)
@@ -575,17 +618,80 @@ def ece_models(model : FullClassifier, X, labels, models : dict, n_bins : int = 
     return pl.DataFrame(rows), results
 
 
-# (11) Cached models : the full classifier and baselines in (indep_preds, pair_preds) format, no refitting
-# constant rate : per branch training detection rate, training pair class frequencies
-# mlp : per point P(detected), pairs as product of marginals (independence)
+# (10b) MC null Brier per branch
+# Same idea as the MC null ECE: treat the model as the truth, draw label sets from its own samplers and score the
+# model's fixed probabilities against each draw. The null mean is the noise floor, mean p(1 - p) (1 - sum p^2 for the joint)
+# Two sided : a Brier above the null means the model is sharper than the outcomes allow (overconfident),
+# below means the outcomes are more predictable than the model says (underconfident). Floor 2 / (n_sims + 1)
 
-def cached_models(model : FullClassifier, train_df, X, mlp_path : str = MLP_PATH):
+def two_sided_p(null, observed):
+    n = len(null)
+    upper = (1 + np.sum(null >= observed)) / (1 + n)
+    lower = (1 + np.sum(null <= observed)) / (1 + n)
+    return min(1.0, 2 * min(upper, lower))
+
+
+def mc_null_brier_branches(model : FullClassifier, X, labels, indep_preds, pair_preds, n_sims : int = 1000, seed : int = 42):
+    rng = np.random.default_rng(seed = seed)
+    ev = build_eval(model, X, labels, indep_preds, pair_preds)
+    p, mutual, p_pair = ev["p_point"], ev["mutual"], ev["p_pair"]
+    masks = {"non_mutual" : ~mutual, "mutual" : mutual, "pooled" : np.ones_like(mutual)}
+
+    # keys : (branch, metric), per target marginals on every branch plus the 4 class joint on mutual pairs
+    observed = {(branch, "brier") : brier(p[mask], ev["y_point"][mask]) for branch, mask in masks.items()}
+    observed[("mutual", "brier_joint")] = brier_multiclass(p_pair, ev["y_pair"])
+    null = {key : [] for key in observed}
+
+    for _ in range(n_sims):
+        indep_samples, pair_samples = model.sample(indep_preds, pair_preds, rng)
+        sim_labels = model.reassemble(X, indep_samples, pair_samples)["detected"].cast(pl.Int8).to_numpy()
+        for branch, mask in masks.items():
+            null[(branch, "brier")].append(brier(p[mask], sim_labels[mask]))
+
+        # pair_samples is in pair order, same as p_pair. Same encoding as split_pairs : score = 2a + b
+        score = 2 * pair_samples["a_detected"].cast(pl.Int8).to_numpy() + pair_samples["b_detected"].cast(pl.Int8).to_numpy()
+        null[("mutual", "brier_joint")].append(brier_multiclass(p_pair, np.eye(4)[score]))
+
+    return {key : (observed[key], np.array(null[key]), two_sided_p(np.array(null[key]), observed[key])) for key in observed}
+
+
+# models : {name : (indep_preds, pair_preds)}, same format as score_models
+# One row per (model, branch, metric) : observed Brier, null summary, excess = observed - null mean, z, two sided p
+def brier_null_models(model : FullClassifier, X, labels, models : dict, n_sims : int = 1000, seed : int = 42):
+    rows = []
+    for name, (i_preds, p_preds) in models.items():
+        results = mc_null_brier_branches(model, X, labels, i_preds, p_preds, n_sims, seed)
+        for (branch, metric), (observed, null, p_value) in results.items():
+            rows.append({
+                "model" : name,
+                "branch" : branch,
+                "metric" : metric,
+                "observed" : observed,
+                "null_mean" : null.mean(),
+                "null_sd" : null.std(ddof = 1),
+                "null_lo" : np.quantile(null, 0.025),
+                "null_hi" : np.quantile(null, 0.975),
+                "excess" : observed - null.mean(),
+                "z" : (observed - null.mean()) / null.std(ddof = 1),
+                "p_value" : p_value
+            })
+        print(f"MC null Brier {name} : done ({n_sims} sims)")
+    return pl.DataFrame(rows)
+
+
+# (11) Cached models : the full classifier and baselines in (indep_preds, pair_preds) format, no refitting
+# constant : B1, one training detection rate for every point, pairs as product of marginals (independence)
+# mlp : B4, per point P(detected), pairs as product of marginals (independence)
+
+def cached_models(model : FullClassifier, X, constant_path : str = BRANCH_RATE_PATH, mlp_path : str = MLP_PATH):
     indep_preds, pair_preds = model.predict_proba(X)
-    mlp = MDNClassifier.load(mlp_path)
+    n_indep, n_pairs = len(indep_preds), len(pair_preds)
+    constant = BranchRateClassifier.load(constant_path)
+    mlp = MLP.load(mlp_path)
 
     return {
-        "constant rate" : constant_preds(train_df, indep_preds, pair_preds),
-        "mlp" : to_branch_preds(model, X, mlp.predict_proba(X), len(indep_preds), len(pair_preds)),
+        "constant" : constant.branch_preds(n_indep, n_pairs),
+        "mlp" : to_branch_preds(model, X, mlp.predict_proba(X), n_indep, n_pairs),
         "full classifier" : (indep_preds, pair_preds)
     }
 
@@ -602,19 +708,194 @@ def detection_table(scores : pl.DataFrame, ece_table : pl.DataFrame):
 
 #--------------------------------------------------------------------------------------------------------------------#
 
+# (13) Pair dependence : how much of the joint Brier on mutual pairs comes from modelling their correlation
+# Compares pair joints that share the same marginals but differ in coupling (e.g. Ours against Ours with the joint
+# rebuilt by independent_pairs), overall and per quantile of a pair covariate (the neighbour separation)
+
+# One value per mutual pair, in pair_preds order : the covariate of the pair's target a (shared features such as
+# nn_norm_range_sep are the same for both targets, and process_pair_features takes them from a as well)
+def pair_covariate(model : FullClassifier, X, n_indep : int, n_pairs : int, column : str):
+    codes = branch_codes(model, X, n_indep, n_pairs)
+    values = X[column].to_numpy()
+    slot_a = (codes >= 0) & (codes % 2 == 0)
+    out = np.full(n_pairs, np.nan)
+    out[codes[slot_a] // 2] = values[slot_a]
+    return out
+
+
+# Model name -> column name part, "full classifier (independent pairs)" -> "full_classifier_independent_pairs"
+def column_key(name : str) -> str:
+    return re.sub(r"\W+", "_", name).strip("_")
+
+
+# Pearson correlation of the two targets' detections (phi coefficient), nan when either side never varies
+def detection_correlation(y_a, y_b):
+    y_a, y_b = np.asarray(y_a, dtype = float), np.asarray(y_b, dtype = float)
+    if len(y_a) < 2 or y_a.std() == 0 or y_b.std() == 0:
+        return np.nan
+    return float(np.corrcoef(y_a, y_b)[0, 1])
+
+
+# Per pair correlation a 4 class joint implies, (p11 - pa pb) / sqrt(pa (1 - pa) pb (1 - pb))
+def implied_correlation(pair_preds):
+    pair_preds = np.asarray(pair_preds)
+    p_a = pair_preds[:, 2] + pair_preds[:, 3]
+    p_b = pair_preds[:, 1] + pair_preds[:, 3]
+    spread = np.sqrt(p_a * (1 - p_a) * p_b * (1 - p_b))
+    return np.where(spread > 0, (pair_preds[:, 3] - p_a * p_b) / np.where(spread > 0, spread, 1), np.nan)
+
+
+# n_sims outcome draws per pair from a 4 class joint, (n_sims, n_pairs) class indices (0 neither, 1 only b, 2 only a, 3 both)
+def sample_pair_outcomes(pair_preds, n_sims : int, rng):
+    cumulative = np.cumsum(np.asarray(pair_preds), axis = 1)
+    uniforms = rng.uniform(size = (n_sims, len(cumulative), 1))
+    return np.minimum((uniforms > cumulative[None, :, :]).sum(axis = 2), 3)
+
+
+# Quantile bin of each pair (0 = smallest covariate), edges from the evaluated pairs themselves
+def quantile_bins(values, n_quantiles : int):
+    edges = np.quantile(values, np.linspace(0, 1, n_quantiles + 1))
+    return np.clip(np.searchsorted(edges, values, side = "right") - 1, 0, n_quantiles - 1), edges
+
+
+def slice_summary(squared_errors : dict, y_a, y_b, pairs, ours : str, independent : str, reference : str):
+    "Joint Brier per model, penalty, reference gap and real detection correlation on one set of pair indices"
+    joint = {name : float(errors[pairs].mean()) for name, errors in squared_errors.items()}
+    return {
+        **{f"brier_joint_{column_key(name)}" : value for name, value in joint.items()},
+        "penalty" : joint[independent] - joint[ours],
+        "reference_gap" : joint[reference] - joint[ours],
+        "rho_real" : detection_correlation(y_a[pairs], y_b[pairs]),
+    }
+
+
+# models : {name : (indep_preds, pair_preds)}, only the pair joints are used, all on the same pairs
+# ours / independent : the coupled joint and the same marginals made independent, penalty = BS(independent) - BS(ours)
+# reference : the model the penalty is compared against, reference_gap = BS(reference) - BS(ours)
+# Scene bootstrap as in scene_bootstrap (whole scenes, default_rng(seed)), quantile edges fixed from the full test set
+# rho_real pools pairs with different marginals, so it mixes within pair coupling with between pair heterogeneity.
+# rho_sim_<model> is the same pooled statistic on labels drawn from that model's joint (mean over n_sims draws,
+# default_rng(seed + 1)), so rho_real can be compared like for like with ours and with independent
+def pair_dependence(model : FullClassifier, X, labels, models : dict, covariates : list[str], ours : str,
+                    independent : str, reference : str, n_quantiles : int = 4, n_boot : int = 1000,
+                    alpha : float = 0.05, seed : int = 42, n_sims : int = 200):
+    indep_preds, pair_preds = models[ours]
+    ev = build_eval(model, X, labels, indep_preds, pair_preds)
+    score = ev["y_pair"].argmax(axis = 1)
+    y_a, y_b = score // 2, score % 2
+    squared_errors = {name : np.sum((np.asarray(p_preds) - ev["y_pair"])**2, axis = 1)
+                      for name, (_, p_preds) in models.items()}
+    implied = implied_correlation(pair_preds)
+
+    # slices : ("all", "all") plus (covariate, quantile) for every covariate
+    all_pairs = np.ones(len(score), dtype = bool)
+    slices = {("all", "all") : (all_pairs, np.nan, np.nan)}
+    for column in covariates:
+        values = pair_covariate(model, X, len(indep_preds), len(pair_preds), column)
+        bins, edges = quantile_bins(values, n_quantiles)
+        for q in range(n_quantiles):
+            slices[(column, f"q{q + 1}")] = (bins == q, edges[q], edges[q + 1])
+
+    observed = {key : slice_summary(squared_errors, y_a, y_b, np.flatnonzero(mask), ours, independent, reference)
+                for key, (mask, _, _) in slices.items()}
+
+    sim_rng = np.random.default_rng(seed = seed + 1)
+    simulated_rho = {}
+    for name in [ours, independent]:
+        outcomes = sample_pair_outcomes(models[name][1], n_sims, sim_rng)
+        for key, (mask, _, _) in slices.items():
+            draws = [detection_correlation(draw[mask] // 2, draw[mask] % 2) for draw in outcomes]
+            simulated_rho[(name, key)] = float(np.nanmean(draws))
+
+    rng = np.random.default_rng(seed = seed)
+    scenes = np.unique(ev["scene"])
+    pairs_by_scene = {s : np.flatnonzero(ev["scene_pair"] == s) for s in scenes}
+    boots = {key : [] for key in slices}
+    for _ in range(n_boot):
+        chosen = np.concatenate([pairs_by_scene[s] for s in rng.choice(scenes, size = len(scenes), replace = True)])
+        for key, (mask, _, _) in slices.items():
+            picked = chosen[mask[chosen]]
+            boots[key].append(slice_summary(squared_errors, y_a, y_b, picked, ours, independent, reference))
+
+    rows = []
+    for (column, slice_name), (mask, lower, upper) in slices.items():
+        row = {"covariate" : column, "slice" : slice_name, "covariate_lo" : lower, "covariate_hi" : upper,
+               "n_pairs" : int(mask.sum()), "rho_implied_mean" : float(np.nanmean(implied[mask])),
+               **{f"rho_sim_{column_key(name)}" : simulated_rho[(name, (column, slice_name))]
+                  for name in [ours, independent]}}
+        for metric, value in observed[(column, slice_name)].items():
+            draws = np.array([b[metric] for b in boots[(column, slice_name)]], dtype = float)
+            row[metric] = value
+            row[f"{metric}_lo"] = np.nanquantile(draws, alpha / 2)
+            row[f"{metric}_hi"] = np.nanquantile(draws, 1 - alpha / 2)
+        rows.append(row)
+    return pl.DataFrame(rows)
+
+
+#--------------------------------------------------------------------------------------------------------------------#
+
+# (14) Paired differences against one reference model, for ablations : metric(model) - metric(ref) per branch with a
+# paired scene bootstrap CI (same seed, so resample i picks the same scenes for every model, as in score_models)
+def paired_deltas(model : FullClassifier, X, labels, models : dict, ref : str, keys : list[tuple[str, str]],
+                  n_bins : int = 15, n_boot : int = 1000, alpha : float = 0.05, seed : int = 42):
+    ref_ev = build_eval(model, X, labels, *models[ref])
+    ref_point = branch_metrics(ref_ev, n_bins)
+    _, ref_boots = scene_bootstrap(ref_ev, n_bins, n_boot, alpha, seed, return_boots = True)
+
+    rows = []
+    for name, (i_preds, p_preds) in models.items():
+        if name == ref:
+            continue
+        ev = build_eval(model, X, labels, i_preds, p_preds)
+        point = branch_metrics(ev, n_bins)
+        _, boots = scene_bootstrap(ev, n_bins, n_boot, alpha, seed, return_boots = True)
+        for (branch, metric) in keys:
+            draws = np.array([b[(branch, metric)] - r[(branch, metric)] for b, r in zip(boots, ref_boots)])
+            rows.append({"model" : name, "reference" : ref, "branch" : branch, "metric" : metric,
+                         "delta" : point[(branch, metric)] - ref_point[(branch, metric)],
+                         "lo" : np.nanquantile(draws, alpha / 2), "hi" : np.nanquantile(draws, 1 - alpha / 2)})
+    return pl.DataFrame(rows)
+
+#--------------------------------------------------------------------------------------------------------------------#
+
 # Example usage (only when run directly, so importing this module doesn't refit / overwrite the cached baselines):
+# Fit the constant (per branch rates) and B4 on one feature cache, with the same recipe as below : baseline labels,
+# then an inner group split of the train side, fit on its first part
+def fit_detection_baselines(cache_path : str, branch_rate_path : str, mlp_path : str):
+    from pathlib import Path
+    cache_tags, cache_labels, cache_features = load_class(path = cache_path)
+    [X_train, _, y_train, _, t_train, _] = group_split(cache_tags, cache_labels, cache_features, return_tags = True)
+    y_base = baseline_labels(y_train, t_train)
+    [X_b4, X_b4_val, y_b4, y_b4_val, t_b4, _] = group_split(t_train, y_base, X_train, return_tags = True)
+
+    Path(mlp_path).parent.mkdir(parents = True, exist_ok = True)
+    mlp = MLP().fit(X_b4, y_b4, X_b4_val, y_b4_val)
+    mlp.save(mlp_path)
+    inner_fit_df = pl.concat([X_b4, y_b4.select("detected"), t_b4], how = "horizontal")
+    constant = BranchRateClassifier().fit(inner_fit_df, MATCH_COLS)
+    constant.save(branch_rate_path)
+    return constant, mlp, len(X_b4)
+
+
 if __name__ == "__main__":
     # Example usage:
 
     # ---- Setup : fit baselines B1, B4 and collect every model in (indep_preds, pair_preds) format ----
     y_base = baseline_labels(y, t)
     b1 = ConstantClassifier().fit(X, y_base)
-    b1.save("src/evaluation/baselines/models/constant.joblib")
+    b1.save(CONSTANT_PATH)
 
     # inner group split of the train set for early stopping, so the eval set stays held out
-    [X_b4, X_b4_val, y_b4, y_b4_val] = group_split(t, y_base, X)
-    b4 = MDNClassifier().fit(X_b4, y_b4, X_b4_val, y_b4_val)
-    b4.save("src/evaluation/baselines/models/MDN.joblib")
+    [X_b4, X_b4_val, y_b4, y_b4_val, t_b4, t_b4_val] = group_split(t, y_base, X, return_tags = True)
+    b4 = MLP().fit(X_b4, y_b4, X_b4_val, y_b4_val)
+    b4.save(MLP_PATH)
+
+    # same recipe, but nn_norm_range_sep / nn_norm_ang_sep nulls (no neighbour) filled with their max over these rows
+    MLP(max_fill_cols = MAX_FILL_COLS).fit(X_b4, y_b4, X_b4_val, y_b4_val).save(MLP_MAXFILL_PATH)
+
+    # the paper's Constant : per branch training rates, fit on the same inner split rows as B4
+    inner_fit_df = pl.concat([X_b4, y_b4.select("detected"), t_b4], how = "horizontal")
+    BranchRateClassifier().fit(inner_fit_df, MATCH_COLS).save(BRANCH_RATE_PATH)
 
     b1_indep_preds, b1_pair_preds = to_branch_preds(full_classifier, inf_df, b1.predict_proba(inf_df), len(indep_preds), len(pair_preds))
     b4_indep_preds, b4_pair_preds = to_branch_preds(full_classifier, inf_df, b4.predict_proba(inf_df), len(indep_preds), len(pair_preds))

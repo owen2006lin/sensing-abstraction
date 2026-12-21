@@ -1,6 +1,6 @@
 # Agent guide: writing test records
 
-Every evaluation run is stored as a test record (`src/evaluation/record/`). An agent writes three kinds of document. The user reviews each one. Nothing an agent writes counts until the user has marked it `verified`.
+Every evaluation run is stored as a test record (`src/evaluation/record/`). An agent writes three kinds of document. The user signs off on the context and the analysis; a context or analysis doesn't count until the user has marked it `verified`. The data and split description (`data.md`) is not signed off: the agent checks it against `spec.json` and marking it drafted finishes it. `report.md` is generated and never signed off.
 
 | Document | Where | When | Written from |
 |---|---|---|---|
@@ -31,7 +31,7 @@ The context is checked by the user and must be `verified` before `TestRecord` wi
 
 ## Data and split (data.md, after each run)
 
-Describe what data the run used, so that someone else could rebuild it. Check every statement against `spec.json`.
+Describe what data the run used, so that someone else could rebuild it. Check every statement against `spec.json`. The user does not sign this document off, so the check is yours: any mismatch also goes under Concerns in the analysis.
 
 - **Dataset**: the loader and cached feature file, and what one row is (a target, a pair, …).
 - **Split**: the method and its settings (e.g. `GroupShuffleSplit`, test_size, random_state, or GroupKFold with k folds). Say which rows were used for training and which for evaluation, and any folds *inside* the test (e.g. C2ST's inner folds).

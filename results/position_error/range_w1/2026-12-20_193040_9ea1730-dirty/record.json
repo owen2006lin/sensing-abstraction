@@ -1,0 +1,10 @@
+{
+  "suite": "position_error",
+  "test": "range_w1",
+  "run_id": "2026-12-20_193040_9ea1730-dirty",
+  "started": "2026-12-20T19:28:20",
+  "created": "2026-12-20T19:30:40",
+  "previous_run": null,
+  "rerun_of": null,
+  "fingerprint": "15e108d9936b362eb5eca8bc46d774b7d3168176a07fa957a751370e485d7e78"
+}

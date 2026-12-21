@@ -1,0 +1,828 @@
+{
+  "scalars": [
+    {
+      "model": "constant",
+      "metric": "brier_joint",
+      "value": 0.39302580134212756
+    },
+    {
+      "model": "constant",
+      "metric": "brier_joint_lo",
+      "value": 0.3724929887799615
+    },
+    {
+      "model": "constant",
+      "metric": "brier_joint_hi",
+      "value": 0.4133477794983374
+    },
+    {
+      "model": "mlp",
+      "metric": "brier_joint",
+      "value": 0.24840493131327493
+    },
+    {
+      "model": "mlp",
+      "metric": "brier_joint_lo",
+      "value": 0.2322450514081353
+    },
+    {
+      "model": "mlp",
+      "metric": "brier_joint_hi",
+      "value": 0.2659653976267284
+    },
+    {
+      "model": "full classifier",
+      "metric": "brier_joint",
+      "value": 0.21478793012603703
+    },
+    {
+      "model": "full classifier",
+      "metric": "brier_joint_lo",
+      "value": 0.1968558066337922
+    },
+    {
+      "model": "full classifier",
+      "metric": "brier_joint_hi",
+      "value": 0.23379459617152484
+    },
+    {
+      "model": "full classifier (independent pairs)",
+      "metric": "brier_joint",
+      "value": 0.22417370954234578
+    },
+    {
+      "model": "full classifier (independent pairs)",
+      "metric": "brier_joint_lo",
+      "value": 0.20560006581092088
+    },
+    {
+      "model": "full classifier (independent pairs)",
+      "metric": "brier_joint_hi",
+      "value": 0.24248848031332354
+    },
+    {
+      "covariate": "all",
+      "slice": "all",
+      "metric": "penalty",
+      "value": 0.009385779416308748
+    },
+    {
+      "covariate": "all",
+      "slice": "all",
+      "metric": "penalty_lo",
+      "value": 0.00719991151287534
+    },
+    {
+      "covariate": "all",
+      "slice": "all",
+      "metric": "penalty_hi",
+      "value": 0.011468628624664285
+    },
+    {
+      "covariate": "all",
+      "slice": "all",
+      "metric": "reference_gap",
+      "value": 0.0336170011872379
+    },
+    {
+      "covariate": "all",
+      "slice": "all",
+      "metric": "reference_gap_lo",
+      "value": 0.01548380923010987
+    },
+    {
+      "covariate": "all",
+      "slice": "all",
+      "metric": "reference_gap_hi",
+      "value": 0.050491269781539415
+    },
+    {
+      "covariate": "all",
+      "slice": "all",
+      "metric": "rho_real",
+      "value": -0.07085491668147678
+    },
+    {
+      "covariate": "all",
+      "slice": "all",
+      "metric": "rho_real_lo",
+      "value": -0.09810797578176304
+    },
+    {
+      "covariate": "all",
+      "slice": "all",
+      "metric": "rho_real_hi",
+      "value": -0.04319676903080943
+    },
+    {
+      "covariate": "all",
+      "slice": "all",
+      "metric": "rho_implied_mean",
+      "value": -0.09533759241177692
+    },
+    {
+      "covariate": "all",
+      "slice": "all",
+      "metric": "rho_sim_full_classifier",
+      "value": -0.07352884917363652
+    },
+    {
+      "covariate": "all",
+      "slice": "all",
+      "metric": "rho_sim_full_classifier_independent_pairs",
+      "value": 0.08259989356635128
+    },
+    {
+      "covariate": "all",
+      "slice": "all",
+      "metric": "n_pairs",
+      "value": 2884
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q1",
+      "metric": "penalty",
+      "value": 0.03911463961301154
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q1",
+      "metric": "penalty_lo",
+      "value": 0.031123735194836636
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q1",
+      "metric": "penalty_hi",
+      "value": 0.04674844466706557
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q1",
+      "metric": "reference_gap",
+      "value": 0.17438506498867473
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q1",
+      "metric": "reference_gap_lo",
+      "value": 0.14091211921554314
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q1",
+      "metric": "reference_gap_hi",
+      "value": 0.21026209052410647
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q1",
+      "metric": "rho_real",
+      "value": -0.25448365571441045
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q1",
+      "metric": "rho_real_lo",
+      "value": -0.3025539490818571
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q1",
+      "metric": "rho_real_hi",
+      "value": -0.205512603911062
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q1",
+      "metric": "rho_implied_mean",
+      "value": -0.30827179555039935
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q1",
+      "metric": "rho_sim_full_classifier",
+      "value": -0.22270647407021024
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q1",
+      "metric": "rho_sim_full_classifier_independent_pairs",
+      "value": 0.10135793492325401
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q1",
+      "metric": "n_pairs",
+      "value": 721
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q2",
+      "metric": "penalty",
+      "value": -0.00038767078389234655
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q2",
+      "metric": "penalty_lo",
+      "value": -0.0019856138147655027
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q2",
+      "metric": "penalty_hi",
+      "value": 0.0010739501377592295
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q2",
+      "metric": "reference_gap",
+      "value": -0.030508318982673588
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q2",
+      "metric": "reference_gap_lo",
+      "value": -0.06626170518676462
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q2",
+      "metric": "reference_gap_hi",
+      "value": 0.00041740671424669374
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q2",
+      "metric": "rho_real",
+      "value": -0.01244724999398866
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q2",
+      "metric": "rho_real_lo",
+      "value": -0.07153252855043442
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q2",
+      "metric": "rho_real_hi",
+      "value": 0.06385432116009689
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q2",
+      "metric": "rho_implied_mean",
+      "value": -0.02188598357118222
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q2",
+      "metric": "rho_sim_full_classifier",
+      "value": -0.03593412817719338
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q2",
+      "metric": "rho_sim_full_classifier_independent_pairs",
+      "value": -0.0048969386304331605
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q2",
+      "metric": "n_pairs",
+      "value": 721
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q3",
+      "metric": "penalty",
+      "value": 0.00017262502373147082
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q3",
+      "metric": "penalty_lo",
+      "value": -0.002149725029223593
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q3",
+      "metric": "penalty_hi",
+      "value": 0.0025502212246716065
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q3",
+      "metric": "reference_gap",
+      "value": -0.0072115215197462446
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q3",
+      "metric": "reference_gap_lo",
+      "value": -0.04086662854063516
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q3",
+      "metric": "reference_gap_hi",
+      "value": 0.02184642839740009
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q3",
+      "metric": "rho_real",
+      "value": -0.01413056464108147
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q3",
+      "metric": "rho_real_lo",
+      "value": -0.07492071004131967
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q3",
+      "metric": "rho_real_hi",
+      "value": 0.06156146763422086
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q3",
+      "metric": "rho_implied_mean",
+      "value": -0.031575348972227635
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q3",
+      "metric": "rho_sim_full_classifier",
+      "value": -0.028497160616634643
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q3",
+      "metric": "rho_sim_full_classifier_independent_pairs",
+      "value": 0.019108431503056737
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q3",
+      "metric": "n_pairs",
+      "value": 721
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q4",
+      "metric": "penalty",
+      "value": -0.001356476187615696
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q4",
+      "metric": "penalty_lo",
+      "value": -0.002913562956479638
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q4",
+      "metric": "penalty_hi",
+      "value": -1.716320338806233e-05
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q4",
+      "metric": "reference_gap",
+      "value": -0.0021972197373031077
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q4",
+      "metric": "reference_gap_lo",
+      "value": -0.027143188606458434
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q4",
+      "metric": "reference_gap_hi",
+      "value": 0.02191892777316515
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q4",
+      "metric": "rho_real",
+      "value": -0.04389363445763513
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q4",
+      "metric": "rho_real_lo",
+      "value": -0.07653156176437349
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q4",
+      "metric": "rho_real_hi",
+      "value": 0.010018166774980996
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q4",
+      "metric": "rho_implied_mean",
+      "value": -0.01961724155329855
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q4",
+      "metric": "rho_sim_full_classifier",
+      "value": -0.03078982477290731
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q4",
+      "metric": "rho_sim_full_classifier_independent_pairs",
+      "value": 0.00039382951912728196
+    },
+    {
+      "covariate": "nn_norm_range_sep",
+      "slice": "q4",
+      "metric": "n_pairs",
+      "value": 721
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q1",
+      "metric": "penalty",
+      "value": 0.03477155665111242
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q1",
+      "metric": "penalty_lo",
+      "value": 0.0267685351447653
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q1",
+      "metric": "penalty_hi",
+      "value": 0.04244468389748798
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q1",
+      "metric": "reference_gap",
+      "value": 0.15044204838805547
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q1",
+      "metric": "reference_gap_lo",
+      "value": 0.10932589500169367
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q1",
+      "metric": "reference_gap_hi",
+      "value": 0.19018329847497303
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q1",
+      "metric": "rho_real",
+      "value": -0.22182045608864404
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q1",
+      "metric": "rho_real_lo",
+      "value": -0.2728621398107323
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q1",
+      "metric": "rho_real_hi",
+      "value": -0.16833448301801954
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q1",
+      "metric": "rho_implied_mean",
+      "value": -0.29949626427918324
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q1",
+      "metric": "rho_sim_full_classifier",
+      "value": -0.21275233260494444
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q1",
+      "metric": "rho_sim_full_classifier_independent_pairs",
+      "value": 0.10191874437822285
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q1",
+      "metric": "n_pairs",
+      "value": 721
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q2",
+      "metric": "penalty",
+      "value": 0.0024027296550162003
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q2",
+      "metric": "penalty_lo",
+      "value": 0.00034836867517953966
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q2",
+      "metric": "penalty_hi",
+      "value": 0.00457412601517091
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q2",
+      "metric": "reference_gap",
+      "value": 0.020836859333513813
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q2",
+      "metric": "reference_gap_lo",
+      "value": -0.00559929024176623
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q2",
+      "metric": "reference_gap_hi",
+      "value": 0.045352068678008596
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q2",
+      "metric": "rho_real",
+      "value": -0.06898472690473897
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q2",
+      "metric": "rho_real_lo",
+      "value": -0.09845638600075693
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q2",
+      "metric": "rho_real_hi",
+      "value": -0.024709071489061322
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q2",
+      "metric": "rho_implied_mean",
+      "value": -0.03954920295004318
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q2",
+      "metric": "rho_sim_full_classifier",
+      "value": -0.048608470202884675
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q2",
+      "metric": "rho_sim_full_classifier_independent_pairs",
+      "value": 0.02254374001967526
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q2",
+      "metric": "n_pairs",
+      "value": 721
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q3",
+      "metric": "penalty",
+      "value": 0.0011783346299192032
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q3",
+      "metric": "penalty_lo",
+      "value": -0.00033697867025177307
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q3",
+      "metric": "penalty_hi",
+      "value": 0.0028265614313092943
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q3",
+      "metric": "reference_gap",
+      "value": 0.002560878007768025
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q3",
+      "metric": "reference_gap_lo",
+      "value": -0.02552093504911273
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q3",
+      "metric": "reference_gap_hi",
+      "value": 0.026132252784217314
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q3",
+      "metric": "rho_real",
+      "value": 0.034973460940188925
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q3",
+      "metric": "rho_real_lo",
+      "value": -0.0483369055294785
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q3",
+      "metric": "rho_real_hi",
+      "value": 0.12200486066131737
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q3",
+      "metric": "rho_implied_mean",
+      "value": -0.01676910679092631
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q3",
+      "metric": "rho_sim_full_classifier",
+      "value": -0.0071511395029231085
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q3",
+      "metric": "rho_sim_full_classifier_independent_pairs",
+      "value": 0.04076655409470486
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q3",
+      "metric": "n_pairs",
+      "value": 721
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q4",
+      "metric": "penalty",
+      "value": -0.0008095032708129724
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q4",
+      "metric": "penalty_lo",
+      "value": -0.0021028087752523704
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q4",
+      "metric": "penalty_hi",
+      "value": 0.00018762205781477215
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q4",
+      "metric": "reference_gap",
+      "value": -0.0393717809803856
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q4",
+      "metric": "reference_gap_lo",
+      "value": -0.06971365518957288
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q4",
+      "metric": "reference_gap_hi",
+      "value": -0.011592622721370115
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q4",
+      "metric": "rho_real",
+      "value": -0.03872861532836577
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q4",
+      "metric": "rho_real_lo",
+      "value": -0.09271760194039749
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q4",
+      "metric": "rho_real_hi",
+      "value": 0.025650391644914648
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q4",
+      "metric": "rho_implied_mean",
+      "value": -0.025535795626954988
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q4",
+      "metric": "rho_sim_full_classifier",
+      "value": -0.05500098698995298
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q4",
+      "metric": "rho_sim_full_classifier_independent_pairs",
+      "value": -0.03997652626849672
+    },
+    {
+      "covariate": "nn_norm_ang_sep",
+      "slice": "q4",
+      "metric": "n_pairs",
+      "value": 721
+    },
+    {
+      "metric": "penalty_share",
+      "value": 0.2791974026485115
+    }
+  ],
+  "notes": [
+    "'full classifier (independent pairs)' has the same per target probabilities as 'full classifier' by construction, so only their joint Brier differs. Penalty = joint Brier(full classifier (independent pairs)) - joint Brier(full classifier) = 0.0094; reference gap = joint Brier(mlp) - joint Brier(full classifier) = 0.0336; share = 0.279.",
+    "nn_norm_range_sep quartiles (q1 = closest): q1 [0, 13.13] n=721, q2 [13.13, 42.31] n=721, q3 [42.31, 81.76] n=721, q4 [81.76, 517.6] n=721. Largest penalty in q1 (0.0391, rho_real -0.254).",
+    "nn_norm_ang_sep quartiles (q1 = closest): q1 [0, 0.6528] n=721, q2 [0.6528, 1.334] n=721, q3 [1.334, 2.07] n=721, q4 [2.07, 9.162] n=721. Largest penalty in q1 (0.0348, rho_real -0.222).",
+    "Penalty CI crosses 0 for nn_norm_range_sep q2: [-0.0020, 0.0011].",
+    "Penalty CI crosses 0 for nn_norm_range_sep q3: [-0.0021, 0.0026].",
+    "Penalty CI crosses 0 for nn_norm_ang_sep q3: [-0.0003, 0.0028].",
+    "Penalty CI crosses 0 for nn_norm_ang_sep q4: [-0.0021, 0.0002].",
+    "Run from a working tree with uncommitted changes (spec.json environment.git lists the changed files)."
+  ],
+  "tables": {
+    "pair_dependence": {
+      "path": "tables/pair_dependence.csv",
+      "rows": 9,
+      "columns": [
+        "covariate",
+        "slice",
+        "covariate_lo",
+        "covariate_hi",
+        "n_pairs",
+        "rho_implied_mean",
+        "rho_sim_full_classifier",
+        "rho_sim_full_classifier_independent_pairs",
+        "brier_joint_constant",
+        "brier_joint_constant_lo",
+        "brier_joint_constant_hi",
+        "brier_joint_mlp",
+        "brier_joint_mlp_lo",
+        "brier_joint_mlp_hi",
+        "brier_joint_full_classifier",
+        "brier_joint_full_classifier_lo",
+        "brier_joint_full_classifier_hi",
+        "brier_joint_full_classifier_independent_pairs",
+        "brier_joint_full_classifier_independent_pairs_lo",
+        "brier_joint_full_classifier_independent_pairs_hi",
+        "penalty",
+        "penalty_lo",
+        "penalty_hi",
+        "reference_gap",
+        "reference_gap_lo",
+        "reference_gap_hi",
+        "rho_real",
+        "rho_real_lo",
+        "rho_real_hi"
+      ]
+    },
+    "joint_brier": {
+      "path": "tables/joint_brier.csv",
+      "rows": 4,
+      "columns": [
+        "model",
+        "brier_joint",
+        "lo",
+        "hi"
+      ]
+    }
+  },
+  "figures": {}
+}

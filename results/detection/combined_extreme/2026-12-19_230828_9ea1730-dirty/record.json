@@ -1,0 +1,10 @@
+{
+  "suite": "detection",
+  "test": "combined_extreme",
+  "run_id": "2026-12-19_230828_9ea1730-dirty",
+  "started": "2026-12-19T23:03:01",
+  "created": "2026-12-19T23:08:28",
+  "previous_run": null,
+  "rerun_of": null,
+  "fingerprint": "71040be60532a18e0f813c32d7b9390dda7ec80ebb8e7738d78a0d1634873198"
+}

@@ -1,0 +1,223 @@
+{
+  "scalars": [
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "ece",
+      "value": 0.03785398502855833
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "ece_null_95",
+      "value": 0.01946948720462009
+    },
+    {
+      "model": "constant",
+      "branch": "non_mutual",
+      "metric": "ece_p_value",
+      "value": 0.000999000999000999
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "ece",
+      "value": 0.04921286371868931
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "ece_null_95",
+      "value": 0.01649571766445677
+    },
+    {
+      "model": "constant",
+      "branch": "mutual",
+      "metric": "ece_p_value",
+      "value": 0.000999000999000999
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "ece",
+      "value": 0.03988560067371464
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "ece_null_95",
+      "value": 0.012204079443951445
+    },
+    {
+      "model": "constant",
+      "branch": "pooled",
+      "metric": "ece_p_value",
+      "value": 0.000999000999000999
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "ece",
+      "value": 0.00782324373220822
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "ece_null_95",
+      "value": 0.007779856389227259
+    },
+    {
+      "model": "mlp",
+      "branch": "non_mutual",
+      "metric": "ece_p_value",
+      "value": 0.04495504495504495
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "ece",
+      "value": 0.011945427141575895
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "ece_null_95",
+      "value": 0.011662461027882381
+    },
+    {
+      "model": "mlp",
+      "branch": "mutual",
+      "metric": "ece_p_value",
+      "value": 0.03696303696303696
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "ece",
+      "value": 0.005470996950805376
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "ece_null_95",
+      "value": 0.007489503570443109
+    },
+    {
+      "model": "mlp",
+      "branch": "pooled",
+      "metric": "ece_p_value",
+      "value": 0.35664335664335667
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "ece",
+      "value": 0.015850973288402844
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "ece_null_95",
+      "value": 0.010357742077022074
+    },
+    {
+      "model": "full classifier",
+      "branch": "non_mutual",
+      "metric": "ece_p_value",
+      "value": 0.000999000999000999
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "ece",
+      "value": 0.015581742594408957
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "ece_null_95",
+      "value": 0.00989325958687992
+    },
+    {
+      "model": "full classifier",
+      "branch": "mutual",
+      "metric": "ece_p_value",
+      "value": 0.000999000999000999
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "ece",
+      "value": 0.007512283737742823
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "ece_null_95",
+      "value": 0.00719303000680232
+    },
+    {
+      "model": "full classifier",
+      "branch": "pooled",
+      "metric": "ece_p_value",
+      "value": 0.030969030969030968
+    }
+  ],
+  "notes": [
+    "MC null ECE p value at its floor 1/(1000 + 1) = 0.0010 for: constant non_mutual, constant mutual, constant pooled, full classifier non_mutual, full classifier mutual.",
+    "constant predicts 0.9013 for every target. ece() does not merge tied predictions, so its 15 bins are arbitrary but fixed chunks of one value (argsort order of ties, the same in every null draw).",
+    "Run from a working tree with uncommitted changes (spec.json environment.git lists the changed files)."
+  ],
+  "tables": {
+    "ece_null": {
+      "path": "tables/ece_null.csv",
+      "rows": 9,
+      "columns": [
+        "model",
+        "branch",
+        "ece",
+        "null_mean",
+        "null_95",
+        "p_value"
+      ]
+    }
+  },
+  "figures": {
+    "ece_null_constant_non_mutual": {
+      "path": "figures/ece_null_constant_non_mutual.png",
+      "caption": "ECE of constant on non_mutual (15 equal mass bins) against 1000 label sets simulated from constant itself"
+    },
+    "ece_null_constant_mutual": {
+      "path": "figures/ece_null_constant_mutual.png",
+      "caption": "ECE of constant on mutual (15 equal mass bins) against 1000 label sets simulated from constant itself"
+    },
+    "ece_null_constant_pooled": {
+      "path": "figures/ece_null_constant_pooled.png",
+      "caption": "ECE of constant on pooled (15 equal mass bins) against 1000 label sets simulated from constant itself"
+    },
+    "ece_null_mlp_non_mutual": {
+      "path": "figures/ece_null_mlp_non_mutual.png",
+      "caption": "ECE of mlp on non_mutual (15 equal mass bins) against 1000 label sets simulated from mlp itself"
+    },
+    "ece_null_mlp_mutual": {
+      "path": "figures/ece_null_mlp_mutual.png",
+      "caption": "ECE of mlp on mutual (15 equal mass bins) against 1000 label sets simulated from mlp itself"
+    },
+    "ece_null_mlp_pooled": {
+      "path": "figures/ece_null_mlp_pooled.png",
+      "caption": "ECE of mlp on pooled (15 equal mass bins) against 1000 label sets simulated from mlp itself"
+    },
+    "ece_null_full_classifier_non_mutual": {
+      "path": "figures/ece_null_full_classifier_non_mutual.png",
+      "caption": "ECE of full classifier on non_mutual (15 equal mass bins) against 1000 label sets simulated from full classifier itself"
+    },
+    "ece_null_full_classifier_mutual": {
+      "path": "figures/ece_null_full_classifier_mutual.png",
+      "caption": "ECE of full classifier on mutual (15 equal mass bins) against 1000 label sets simulated from full classifier itself"
+    },
+    "ece_null_full_classifier_pooled": {
+      "path": "figures/ece_null_full_classifier_pooled.png",
+      "caption": "ECE of full classifier on pooled (15 equal mass bins) against 1000 label sets simulated from full classifier itself"
+    }
+  }
+}

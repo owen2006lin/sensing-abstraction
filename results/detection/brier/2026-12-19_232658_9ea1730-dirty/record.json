@@ -1,0 +1,10 @@
+{
+  "suite": "detection",
+  "test": "brier",
+  "run_id": "2026-12-19_232658_9ea1730-dirty",
+  "started": "2026-12-19T23:25:22",
+  "created": "2026-12-19T23:26:58",
+  "previous_run": "2026-12-19_212853_9ea1730-dirty",
+  "rerun_of": null,
+  "fingerprint": "539de294689aea403b8cdecd5468cb36ebf007ff2160c3736b744fe8cecf2af9"
+}

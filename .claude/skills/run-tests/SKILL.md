@@ -1,11 +1,11 @@
 ---
 name: run-tests
-description: Write test contexts, run evaluation tests as test records, and write each run's data/split description and analysis for the user to review. Use when the user asks to run, rerun, write the context for, or analyse an evaluation test (ECE MC null, C2ST, Brier, W1, CRPS, ...), or to work through the test review queue.
+description: Write test contexts, run evaluation tests as test records, and write each run's data/split description and analysis. The user signs off on the context and the analysis. Use when the user asks to run, rerun, write the context for, or analyse an evaluation test (ECE MC null, C2ST, Brier, W1, CRPS, ...), or to work through the test review queue.
 ---
 
 # Run tests
 
-Every evaluation run is stored as a **test record** (`src/evaluation/record/`) in `results/<suite>/<test>/<run_id>/`. You write three kinds of document and the user reviews each one. Read `src/evaluation/contexts/_agent_guide.md` before you write anything. It holds the rules for each document.
+Every evaluation run is stored as a **test record** (`src/evaluation/record/`) in `results/<suite>/<test>/<run_id>/`. You write three kinds of document: the context, `data.md` and `analysis.md`. The user signs off on the **context** and the **analysis** only. `data.md` is yours to get right: mark it drafted and it's done. `report.md` is generated, so nobody signs it off. Read `src/evaluation/contexts/_agent_guide.md` before you write anything. It holds the rules for each document.
 
 Commands below are run from the repo root:
 
@@ -45,7 +45,7 @@ The argument decides the mode:
 
 1. Run `brief <run_dir>` and read it in full.
 2. Fill in `data.md` following the guide. Check every claim against the spec facts. If the code and the facts disagree, put that first under `## Notes`.
-3. Run `drafted <run_dir>/data.md --author <your model id>`.
+3. Run `drafted <run_dir>/data.md --author <your model id>`. The user doesn't sign off on `data.md`, so check it carefully against `spec.json` yourself. Anything that doesn't match also goes into the analysis's Concerns, since that is the document the user reads.
 
 ## Stage 4: Analysis (`analysis.md`)
 
@@ -59,16 +59,16 @@ Tell the user, briefly:
 - the run id, and whether it is an exact rerun
 - 2–3 sentences of headline result (from the Summary)
 - anything you flagged in Notes or Concerns
-- the path to `report.md`, and that both documents are waiting for review: `review <path> verified` or `needs_changes`, with notes under `## Review notes`
+- the path to `report.md` (to read), and that `analysis.md` is waiting for sign-off: `review <run_dir>/analysis.md verified` or `needs_changes`, with notes under `## Review notes`. Don't ask for sign-off on `data.md` or `report.md`.
 
 Do not mark anything `verified` yourself, and do not commit unless asked.
 
 ## Review queue: `/run-tests review`
 
 1. Run `pending`. It also lists registered tests that have no context yet.
-2. For each `needs changes` run document: run `revise <run_dir> <data|analysis>`, then rewrite it, addressing every review note (the brief lists them), then mark it `drafted`.
+2. For each `needs changes` analysis: run `revise <run_dir> analysis`, then rewrite it, addressing every review note (the brief lists them), then mark it `drafted`.
 3. For a `needs_changes` context: rewrite it and mark it `drafted`. Git keeps the old version.
-4. Report `awaiting agent` items to the user, but only write them if the user asks. Leave `awaiting review` items alone, since they're the user's.
+4. Report `awaiting agent` items to the user, but only write them if the user asks. Leave `awaiting review` contexts and analyses alone, since they're the user's.
 
 ## Never
 

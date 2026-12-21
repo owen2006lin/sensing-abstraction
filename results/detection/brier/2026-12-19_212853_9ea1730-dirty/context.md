@@ -1,0 +1,92 @@
+---
+suite: detection
+test: brier
+script: scripts/detection_testing.py
+status: verified
+author: claude-opus-5-5
+written: 2026-12-19T21:25:27
+reviewed: 2026-12-19T21:27:10
+source: src/evaluation/contexts/detection/brier.md
+source_sha256: c87f29ef05e9ed36ace453d7f64bcbb6b7659cee9c2bf89f787e9bda1feec806
+---
+
+# detection / brier
+
+## What
+
+This test scores how good the detection model's per-target probabilities P(detected) are on held-out scenes, using proper scoring rules. It compares three models: the constant baseline B1, the MLP baseline B4, and the production `FullClassifier` ("Ours"). The models are scored separately on each branch of the abstraction. **Non-mutual** targets are predicted by the independent LightGBM classifier. **Mutual** nearest-neighbour pairs are predicted by the 4-class pair classifier, whose joint is collapsed to per-target marginals. **Pooled** combines both. The test reports:
+
+- the Brier score with a scene-bootstrap 95% CI
+- the Brier skill score (BSS) against the constant baseline
+- AUROC
+- a two-sided Monte Carlo null p-value for each Brier score, testing whether the model's probabilities are consistent with the outcomes if the model were the truth
+- a Murphy decomposition (reliability / resolution / uncertainty) and a noise floor, kept as extra columns
+
+This is Table I, top half. It matters for the simulator because the detection probabilities are what the abstraction samples from. A model with low Brier and high AUROC on held-out scenes produces detect/miss patterns that follow the real link-level (ISAC) outcomes target by target. A model that does well only on pooled numbers could still be wrong on one branch.
+
+## How
+
+`scripts/detection_testing.py` sets things up and calls `score_models(full_classifier, inf_df, y_val, models, n_bins = 15, n_boot = 1000, ref = "constant")` from `src/evaluation/suites/detection_tests.py`. `run_brier` in the script also runs the MC null below, then saves everything as one record, and the script writes the loose `brier_scores.csv`. ECE has its own record, `detection/ece_mc_null` (`--tests ece`), and so does C2ST (`--tests c2st`, not yet recorded). Neither is part of this record.
+
+1. **Data and split.** `load_class()` reads `data/feature_cache/full_class_features.csv`, with one row per target. `group_split(..., test_size = 0.2, random_state = 42)` is a `GroupShuffleSplit` grouped by scene, i.e. a polars hash of the struct (`scenario_id`, `drop_id`). The 80% side is where every model was trained; none of it is used at evaluation time. Every metric is computed on the 20% side (`inf_df`, `y_val`). The paper states 9,914 test targets: 4,146 non-mutual targets and 2,884 mutual pairs (5,768 mutual targets). The run's `spec.json` must confirm these counts.
+2. **Models** (`cached_models`). Each model is put in `(indep_preds, pair_preds)` form:
+   - **constant** (B1): a `ConstantClassifier` loaded from `src/evaluation/baselines/models/constant.joblib`. It predicts one detection rate, the mean of `detected` over all training targets (both branches pooled), for every target. Its Gaussian error model is not used by this test. `to_branch_preds` maps the rate onto branches. The pair joint is the product of the two marginals, i.e. pairs are assumed independent.
+   - **mlp** (B4): an `MLP` loaded from `src/evaluation/baselines/models/MLP.joblib`. It wraps a sklearn `MLPClassifier`: (64, 64), tanh, impute + scale, `IndepFeature` columns only. Its per-target P(detected) is mapped onto branches by `to_branch_preds`. The pair joint is again the product of the two marginals.
+   - **full classifier**: `FullClassifier.load("models/full_classifier.joblib").predict_proba(inf_df)`. This gives independent-classifier probabilities for non-mutual targets and a 4-class joint for mutual pairs.
+3. **Branch assignment.** Mutual targets are those whose group over (`scenario_id`, `drop_id`, `nn_norm_range_sep`) has size 2 (`indep_mutual_split`). `branch_codes` pushes integer codes through `FullClassifier.reassemble` so that each target row maps to either the non-mutual branch or a (pair index, slot a/b). `build_eval` uses this mapping to get the per-target marginal `p_point` (`marginal_preds`), the labels, the mutual mask, the per-target scene id and the per-pair one-hot of the 4-class outcome.
+4. **Metrics per branch** (`branch_metrics`, on the per-target marginals):
+   - Brier = mean (p − y)².
+   - `murphy_decomp` uses 15 equal-mass bins on sorted p, with tied predictions forced into one bin, and reports reliability, resolution and uncertainty o(1 − o). rel − res + unc only approximates Brier because within-bin variance is dropped.
+   - `auroc` uses `roc_auc_score` and returns NaN if only one class is present.
+   - noise floor = mean p(1 − p), the expected Brier if the model were the true data-generating process.
+   - On the mutual branch only, it also computes the 4-class joint Brier (`brier_multiclass`, summed over outcomes and averaged over pairs) and its noise floor 1 − Σp².
+5. **Scene bootstrap** (`scene_bootstrap`). There are 1000 resamples of whole scenes with replacement, `default_rng(42)`. All rows and pairs of a chosen scene are included, so within-scene correlation is respected. The CI is the 2.5% / 97.5% `nanquantile` of the resampled metric. Every model uses the same seed, so resample i picks the same scenes for every model.
+6. **BSS** = 1 − BS_model / BS_B1, computed per branch and for the pair joint (`SKILL_KEYS`). Its CI comes from the paired resamples: each resample's ratio uses the same scenes for model and reference. So the CI reflects the model-vs-reference difference, not each model's own scene noise.
+
+7. **MC null Brier** (`brier_null_models` → `mc_null_brier_branches`, run inside `run_brier` in the script).
+   - The null hypothesis is that the model is the true data-generating process. Each of the `N_NULL_SIMS = 1000` simulations draws a full label set from the model's own samplers (`FullClassifier.sample` + `reassemble`, `default_rng(42)`): Bernoulli draws for non-mutual targets and 4-class categorical draws for pairs. For the two baselines, the pair draws come from their independent product.
+   - Each simulation scores the model's *fixed* probabilities against the simulated labels. This gives a null distribution of the per-target Brier on each branch and of the joint Brier on mutual pairs. The null mean is the noise floor: mean p(1 − p), or 1 − Σp² for the joint.
+   - The p-value is two-sided: p = min(1, 2 · min(p_upper, p_lower)), where p_upper = (1 + #{null ≥ observed}) / (1 + N) and p_lower is the same with ≤. Its floor is 2/(N + 1) = 2/1001 ≈ 0.0020.
+   - Observed above the null means the model is sharper than the outcomes allow (overconfident). Below the null means the outcomes are more predictable than the model claims (underconfident).
+   - For each cell, the record stores the observed Brier, the null mean, sd and 2.5–97.5% range, the excess (observed − null mean), z = excess / null sd, and p.
+   - The `detection/ece_mc_null` test uses the same `N_NULL_SIMS`, seed and sampler calls, so its ECE null is computed on the same simulated label sets as this Brier null.
+   - `table_1` adds each cell's per-target Brier null p next to the Brier / BSS / AUROC columns.
+
+Simulations are not grouped by scene: the null treats targets as independent given their probabilities, which is what the simulator assumes.
+
+## Expectation
+
+**Ours vs baselines.** A good full classifier has a lower Brier than both baselines on every branch. Its BSS is clearly positive and its paired CI excludes 0, and its AUROC is well above 0.5. It should also beat the MLP. Signs of a bad model:
+- a BSS whose CI straddles 0
+- the MLP matching or beating Ours on a branch
+- a branch where Ours is much worse than on the others, e.g. strong on non-mutual but weak on mutual
+
+**Constant baseline.** It is the reference, so its BSS is exactly 0 with CI [0, 0] by construction. It gives every target the same probability, so its AUROC is exactly 0.5 on every branch. Its Brier on a branch equals that branch's uncertainty term only if the branch's detection rate happens to equal B1's pooled training rate. If the branches have different rates, B1 is miscalibrated on each of them by the gap.
+
+**Comparing branches.** Raw Brier is not comparable across branches, because it depends on each branch's base rate through the uncertainty term. Compare branches with BSS, and look at the Murphy reliability (calibration) and resolution (sharpness) terms. A well-calibrated model has Brier close to its noise floor and a small reliability term. If Brier sits well away from the noise floor while the model's resolution is decent, look at calibration, which the MC null (step 7) and the `detection/ece_mc_null` test examine directly.
+
+**Mutual branch.** The per-target marginal Brier on the mutual branch cannot see whether the joint is modelled correctly. The MLP's independence assumption can only be penalised by the joint Brier / `bss_joint`. So on the per-target columns, expect the MLP-vs-Ours gap on the mutual branch to understate the benefit of the pair model. The joint columns are where coupling should show.
+
+**Significance.** With thousands of targets, bootstrap CIs on BSS will likely exclude 0 for any model with real skill, so a CI excluding 0 is not by itself impressive. The reader should look at the size of the BSS (and the AUROC gap between Ours and the MLP) and judge whether it is large enough to matter for the simulator.
+
+**MC null p-values.** The null asks a different question from BSS: not "is the model better than the constant?" but "could these outcomes have come from the model itself?"
+- A well-calibrated model gives a p-value that is not small, and an excess near 0 on every branch. A miscalibrated model gives a small p-value.
+- The sign of the excess says which way the miscalibration goes: positive means overconfident, negative means underconfident.
+- **Constant:** expect a small p wherever a branch's detection rate differs from B1's pooled rate, even though a constant cannot be over- or underconfident in the usual sense.
+- **Sample size:** with 4–6 thousand targets per branch, the null sd is small. Even a modest miscalibration will push p to its floor of 0.0020, so a p at the floor on several cells is expected and not alarming in itself.
+- **Effect size to read:** the excess, in Brier units, compared against the gaps between models (e.g. Ours vs MLP) and against the constant → learned gain. Use z to compare cells, not p, once p is at its floor.
+
+## Caveats
+
+- **Split reproducibility and leakage.** The held-out set is rebuilt at evaluation time by hashing (`scenario_id`, `drop_id`) with polars and running `GroupShuffleSplit`. Polars does not guarantee the same hash values across versions. If the polars version or the feature cache differs from training time, the "test" scenes can change and overlap the scenes the model was trained on. `models/train_manifest.json` records the polars version and the feature-file sha256 used for training. `data.md` should confirm the run matches both.
+- **MLP provenance.** `MLP.joblib` was refit on 2026-12-19, after the current `full_classifier.joblib`, with the recipe in the `__main__` block of `detection_tests.py`. Labels come from `baseline_labels(y, t)`. An inner group split of the training side (same `test_size = 0.2`, `random_state = 42`) leaves 32,198 of the 40,085 training rows for the fit. The other 7,887 are passed in as `X_val` but not used, because `MLP.fit` ignores them. sklearn's early stopping uses its own random, ungrouped 10% of the fit rows. That only affects when training stops, not the evaluation data. Check the file's sha256 in `spec.json` against this refit.
+- **BSS against a single pooled rate is a weak reference.** B1 does not know which branch a target is on. If the non-mutual and mutual detection rates differ, part of Ours' (and the MLP's) BSS is credit for knowing the branch rate, before any features help. Likewise the joint BSS is measured against an independent product at B1's rate, so it mixes up "knows the pair outcome frequencies" with "models the coupling". Comparing Ours with the MLP, which shares B1's independence assumption for pairs, isolates the coupling better than BSS alone. The unused `constant_preds` (per-branch rates and pair-class frequencies) would be the stricter reference.
+- **B1 was fit on all training drops** (fit + early-stopping parts). The full classifier fits only on the fit part. This makes no practical difference to a rate estimate, but it is not perfectly symmetric. `constant.joblib` predates the current `full_classifier.joblib`; check its sha256 in `spec.json`.
+- **Murphy decomposition is approximate.** It uses 15 equal-mass bins and drops within-bin variance, so rel − res + unc ≈ Brier, not equal to it.
+- **MC null assumptions.** The null assumes targets are independent given their probabilities (pairs independent of each other). Real outcomes may be correlated within a drop beyond what the pair model captures, which would make the null too narrow and the p-values too small. The p floor is 2/1001 ≈ 0.0020, and the observed value is a single number, not resampled, so the p-value says nothing about scene-to-scene variation. For the baselines, the joint null samples from their independent product, so their joint p-value tests calibration *and* independence together.
+- **Bootstrap.** These are percentile CIs from 1000 resamples. Their width depends on the number of test scenes, not the number of targets. A resample in which a branch has only one class gives an AUROC of NaN, and `nanquantile` silently skips it. BSS is a ratio and would be unstable only if the constant baseline's Brier were near 0, i.e. a branch with a base rate near 0 or 1.
+- **The per-target mutual metrics ignore the joint** (see Expectation). The 4-class joint columns are computed but Table I's top half may not show them.
+
+## Review notes
+
+_Reviewer notes go here._

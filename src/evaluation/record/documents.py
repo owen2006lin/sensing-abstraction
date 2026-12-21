@@ -1,5 +1,6 @@
 """
-Markdown documents that agents write and the user reviews: the context template, data.md and analysis.md.
+Markdown documents that agents write: the context template, data.md and analysis.md.
+The user signs off on the context and analysis.md. data.md is finished once the agent marks it drafted.
 
     ---
     status: draft
@@ -40,6 +41,9 @@ META_KEYS = {
 }
 
 TITLES = {"context" : "Context", "data" : "Data and split", "analysis" : "Analysis"}
+
+# Kinds of document the user signs off on; the rest are done once drafted
+SIGNED_OFF = ("context", "analysis")
 
 FRONT = re.compile(r"\A---\n(.*?)\n---\n?", re.S)
 NAME = re.compile(r"^[a-z0-9_]+$")
@@ -98,7 +102,8 @@ class Document:
         parts = [f"# {title}", ""]
         for heading in HEADINGS[kind]:
             parts += [f"## {heading}", "", PLACEHOLDER, ""]
-        parts += [f"## {REVIEW_HEADING}", "", REVIEW_PLACEHOLDER, ""]
+        if kind in SIGNED_OFF:
+            parts += [f"## {REVIEW_HEADING}", "", REVIEW_PLACEHOLDER, ""]
         return cls(kind, meta, "\n".join(parts))
 
     # ---- Content ----
@@ -127,6 +132,11 @@ class Document:
     def written(self) -> bool:
         return bool(self.meta.get("author"))
 
+    @property
+    def signed_off(self) -> bool:
+        "Whether the user signs this kind of document off"
+        return self.kind in SIGNED_OFF
+
     # ---- Validation ----
     def problems(self) -> list[str]:
         out = []
@@ -147,10 +157,12 @@ class Document:
 
     # ---- Review state changes ----
     def mark_drafted(self, author : str):
-        "Agent finished writing (or revising): back to draft, waiting for review"
+        "Agent finished writing (or revising): back to draft, waiting for review if the user signs this kind off"
         self.meta.update(status = DRAFT, author = author, written = now(), reviewed = "")
 
     def mark_reviewed(self, state : str):
+        if not self.signed_off:
+            raise ValueError(f"{self.kind} documents are not signed off, they are finished once drafted")
         if state not in (VERIFIED, NEEDS_CHANGES):
             raise ValueError(f"review state must be '{VERIFIED}' or '{NEEDS_CHANGES}'")
         if state == VERIFIED and self.problems():

@@ -1,0 +1,10 @@
+{
+  "suite": "detection",
+  "test": "c2st",
+  "run_id": "2026-12-19_233047_9ea1730-dirty",
+  "started": "2026-12-19T23:28:08",
+  "created": "2026-12-19T23:30:47",
+  "previous_run": "2026-12-19_222815_9ea1730-dirty",
+  "rerun_of": null,
+  "fingerprint": "58d124cb87f05723a36ed23cac9c2facbf6f0e4d5baf02e7a542539a87b66b01"
+}
