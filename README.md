@@ -213,7 +213,7 @@ Source: [`position_error/slices/2026-12-21_203151_42134dc-dirty`](results/positi
 
 Source: [`efficiency/inference_timing/2026-12-21_211224_42134dc-dirty`](results/efficiency/inference_timing/2026-12-21_211224_42134dc-dirty/report.md). Ranges are across 3 separate processes, each with 1 warmup and 10 timed runs. The input is target geometry and multipath components (9,914 targets, 25,360 components); channel generation is not timed. Error generation is 72–73% of the total.
 
-- **Hardware:** Intel Core Ultra 5 225H, 8 logical cores, 12.3 GB RAM, under WSL2 (`spec.json`). Table VII reports this machine; earlier drafts of the paper stated an Intel Core i7-8700K with 8.3 GB.
+- **Timing setup:** the abstraction timings were obtained from three independent invocations, each comprising one warmup and ten timed runs, using an Intel Core Ultra 5 225H central processing unit (CPU) (8 logical cores available) and 12.3 GB random-access memory (RAM) under Linux in Windows Subsystem for Linux 2 (WSL2). The CPU, core count, RAM and platform are recorded in the run's `spec.json`. Earlier drafts of the paper stated an Intel Core i7-8700K with 8.3 GB.
 - **Speedup:** the reference sensing processor's runtime (36.217–68.767 s per drop in the paper) is not measured in this repository, nor on this machine. Against it, this run's per-drop time gives 4.9 × 10⁵ to 9.4 × 10⁵ ([timing analysis](results/efficiency/inference_timing/2026-12-21_211224_42134dc-dirty/analysis.md)).
 
 ## Model details
