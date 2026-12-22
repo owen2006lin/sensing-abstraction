@@ -172,7 +172,7 @@ Source: [`position_error/angle_w1/2026-12-21_211124_42134dc-dirty`](results/posi
 
 ### CDF of 3D position error (paper Fig. 3)
 
-![3D position error CDF](results/position_error/cdf/2026-12-21_230925_9db806e-dirty/figures/cdf_3d_error.png)
+[![3D position error CDF](results/position_error/cdf/2026-12-21_230925_9db806e-dirty/figures/cdf_3d_error.png)](results/position_error/cdf/2026-12-21_230925_9db806e-dirty/report.md)
 
 Percentiles of the plotted curves, in metres (ISAC's value, then each model minus ISAC):
 
