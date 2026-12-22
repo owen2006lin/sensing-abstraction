@@ -1,3 +1,4 @@
+import numpy as np
 import polars as pl
 
 # Isolated targets (no neighbour in the drop, e.g. single target drops) are treated as having the most separation:
@@ -8,6 +9,16 @@ import polars as pl
 NN_RANGE_FILL_M = 1e4       # nn_dist, nn_range_sep (metres)
 NN_ANGLE_FILL_DEG = 180.    # nn_az_sep, nn_el_sep (the largest possible separation)
 NN_NORM_FILL = 1e3          # nn_norm_range_sep, nn_norm_ang_sep (dimensionless, far above any observed value)
+
+# The separations the evaluation slices by. An isolated target carries its fill value there (null in the older
+# null-encoded cache), so the slices leave it out: it has no neighbour to be close to or far from
+ISOLATED_FILL = {"nn_norm_range_sep" : NN_NORM_FILL, "nn_norm_ang_sep" : NN_NORM_FILL}
+
+def isolated_mask(values, column : str) -> np.ndarray:
+    "True where a target has no neighbour: its separation is null / NaN or equals the column's fill value"
+    values = np.asarray(pl.Series(values).cast(pl.Float64).fill_null(np.nan).to_numpy(), dtype = float)
+    return np.isnan(values) | (values == ISOLATED_FILL[column])
+
 
 def _fill(column : str, value : float) -> pl.Expr:
     return pl.col(column).fill_nan(value).fill_null(value)

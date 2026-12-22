@@ -2,6 +2,7 @@ from scipy.stats import wasserstein_distance
 import numpy as np
 import polars as pl
 import plotly.graph_objects as go
+from src.feature_building.nn import ISOLATED_FILL, isolated_mask
 
 # Shared metrics for the measurement error tests (range_tests, angle_tests)
 # Every model is represented by a draws matrix of shape (n_points, n_draws) : n_draws independent samples of the error
@@ -156,8 +157,9 @@ def print_table(scores : pl.DataFrame, title : str = ""):
 
 def slice_metrics(X : pl.DataFrame, real, models : dict, feature : str, n_bins : int = 8, crps : bool = False):
     real = np.asarray(real)
-    col = X[feature].cast(pl.Float64).to_numpy()
-    valid = ~np.isnan(col)
+    col = X[feature].cast(pl.Float64).fill_null(np.nan).to_numpy()
+    # neighbour separations leave out isolated targets (no neighbour), which carry a fill value or null there
+    valid = ~isolated_mask(col, feature) if feature in ISOLATED_FILL else ~np.isnan(col)
     order = np.argsort(col[valid])
     chunks = np.array_split(np.flatnonzero(valid)[order], n_bins)
 

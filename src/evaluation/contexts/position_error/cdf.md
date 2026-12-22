@@ -4,8 +4,8 @@ test: cdf
 script: scripts/cdf.py
 status: verified
 author: claude-opus-5-5
-written: 2026-12-20T23:29:32
-reviewed: 2026-12-20T23:35:05
+written: 2026-12-21T19:23:15
+reviewed: 2026-12-21T19:24:14
 ---
 
 # position_error / cdf
@@ -21,7 +21,7 @@ The figure compares only the pooled error distribution. It cannot tell a model t
 `scripts/cdf.py` runs on its own, with its own draws.
 
 1. **Data and split.**
-   - `load_pos()` reads `data/feature_cache/pos_features.csv`. One row is one detected target.
+   - `load_pos()` reads `data/feature_cache_extreme/pos_features.csv` (`CACHE_PATH`). One row is one detected target. Isolated targets' neighbour separations are 1000 there, not null.
    - `group_split(..., test_size = 0.2, random_state = 42)` is grouped by scene (`scenario_id`, `drop_id`). It is the split the position model and B2 were trained with.
    - The ISAC curve is `position_error_3d_m` on the held-out targets (9,011 in the current cache).
 2. **Model draws** (`build_curves` → `cached_models`).
@@ -53,16 +53,22 @@ The figure is read by eye. The thing to look at is the horizontal gap between a 
 
 **A bad model** has a curve visibly off ISAC's in the bulk, between roughly the 50% and 90% levels, or a tail that separates by a metre or more.
 
+**Against the previous run.** The previous run (`2026-12-20_233651_9ea1730-dirty`) is the paper's Fig. 3. It used the earlier models and sampled far+ with the pre-fix rule. With the same draw count and rng order, the ISAC and climatology curves should be identical, and the Ours and B2 curves should be indistinguishable by eye from the previous figure: per-target changes from the retrain are small next to the 3–6 m scale of the plot. A visible shift in Ours' or B2's curve would point at the retrain and should show up in `w1_crps` as well.
+
 ## Caveats
 
 - **No numbers, no CI, no test.** Any gap has to be judged by eye. ISAC's curve comes from about 9,000 targets that are correlated within scenes, so its upper tail (above about 99%) rests on fewer than 100 targets and is noisy. The model curves rest on about 450,000 draws and are much smoother. A small wiggle between them in the far tail is not evidence of a mismatch.
 - **Marginal only.** A model can match the curve while putting large errors on the wrong targets. Climatology does this by construction. Read this figure alongside `w1_crps` (CRPS) and `c2st`.
-- **The draws differ from the other position tests.** This test uses 50 draws, while `w1_crps`, `slices` and `c2st` use 41, so the model curves are not built from the same samples as those tests.
+- **The draws differ from the other position tests.** This test uses 50 draws, while `w1_crps`, `slices` and `c2st` use 199 (at `--n-null 99`), so the model curves are not built from the same samples as those tests.
 - **The x axis is clipped** at the largest 99.9th percentile, so the most extreme errors are not shown.
 - **Shared model caveats.** These are as in `position_error/w1_crps` and `c2st`:
   - B2's tails are clamped, and it is probably capped rather than converged.
-  - Ours' isolated far+ targets draw from the closest-neighbour pool.
   - Climatology resamples all training-side rows.
+- **Model provenance (retrained).** `models/position_model.joblib` and B2 (`src/evaluation/baselines/models/quantile.joblib`) are retrained by `uv run python -m scripts.train` (its `position` and `baselines` groups, on the `retrain-extreme` branch) from `data/feature_cache_extreme/pos_features.csv`. Both use the same two drop-grouped splits as before: train / test, then fit / early stopping, `test_size = 0.2`, seed 42, giving 28,866 fit rows and 7,176 early-stopping rows. `models/train_manifest.json` and `src/evaluation/baselines/models/train_manifest.json` record the commit, environment, split and feature-file sha256. Check both files' sha256 in `spec.json` against them. Fitted values quoted here come from a check fit with the same code and recipe on 2026-12-21 (the fits are seeded and run on CPU); `spec.json` must confirm them.
+- **What the retrain changes.** Two things change at once, so this run alone can't pin a difference on one of them:
+  - **Encoding.** Isolated targets (no neighbour in the drop; 1,927 of the 9,011 test rows) now carry `nn_norm_range_sep` = `nn_norm_ang_sep` = 1000 instead of null. The range regime classifier and B2 see a large separation instead of a missing value. The slip model's closeness feature, exp(−separation / 5), is about 0 either way.
+  - **The far+ fix.** The retrained range model stores its far+ quintile breaks at fit time (`far_plus_breaks`), and isolated targets fall in the most-separated quintile. The previous model sampled with the pre-fix rule (`legacy_far_plus_quintile` in `src/components/range/distributions.py`), which put isolated targets in quintile 1, the closest-neighbour pool. Isolated targets are rarely sampled into far+ (about 0.8 per pass over the test rows with the previous model), so this part should barely move pooled scores.
+  - The test rows, the split and ISAC's errors are unchanged, and climatology resamples the same training errors.
 - **This split is not the detection split.** The test set here is a separate group split of the detected targets. It is not the detected subset of the detection test set.
 - **Change from the earlier version of this test.** Earlier runs (latest `2026-12-20_192812`) also stored a percentile table, a figure with only ISAC and Ours, computed notes, and loose CSVs of the ECDF points. None of these is produced now, so runs from this version have no headline numbers to compare with those runs.
 

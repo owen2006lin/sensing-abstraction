@@ -14,6 +14,8 @@ Run from the repo root (data and model paths are relative):
 """
 from src.data.load import load_pos, group_split, TEST_SIZE, SPLIT_SEED, CACHE_PATH, POS_NAME
 from src.components.position import FullPositionModel
+from src.model_paths import POSITION_MODEL_PATH
+from src.feature_building.nn import isolated_mask
 from src.components.angular.quantization import AngleModel
 from src.evaluation.record import TestRecord
 from src.evaluation.record.describe import file_hash
@@ -23,7 +25,7 @@ import numpy as np
 import polars as pl
 
 
-MODEL_PATH = "models/position_model.joblib"
+MODEL_PATH = POSITION_MODEL_PATH
 # model output column -> ISAC label column, az and el are tested separately
 AXES = {
     "az" : ("az_err", "rx_azimuth_error_deg"),
@@ -155,8 +157,9 @@ def record_notes(record : TestRecord, angle_table : pl.DataFrame, draws : dict, 
                     f"|draw - ISAC| = {gap[not_slipped].max():.3g} deg; on the {(~not_slipped).sum()} slipped rows: "
                     f"median {np.median(gap[~not_slipped]):.3g} deg.")
 
-    n_null = int(X_val["nn_norm_range_sep"].null_count())
-    record.note(f"The nn_norm_range_sep slices drop the {n_null} test rows with a null separation (no neighbour).")
+    n_isolated = int(isolated_mask(X_val["nn_norm_range_sep"], "nn_norm_range_sep").sum())
+    record.note(f"The nn_norm_range_sep slices drop the {n_isolated} isolated test rows (no neighbour, separation at "
+                f"its fill value or null).")
 
 
 

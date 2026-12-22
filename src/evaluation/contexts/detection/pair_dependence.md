@@ -4,8 +4,8 @@ test: pair_dependence
 script: scripts/detection_testing.py
 status: verified
 author: claude-opus-5-5
-written: 2026-12-19T23:53:43
-reviewed: 2026-12-19T23:58:38
+written: 2026-12-21T19:23:14
+reviewed: 2026-12-21T19:24:13
 ---
 
 # detection / pair_dependence
@@ -16,7 +16,7 @@ This test measures how much of the full classifier's ("Ours") advantage on mutua
 
 The pair model outputs a 4-class joint over (neither, only b, only a, both). This test rebuilds that joint as p_a · p_b from the pair model's own marginals, which keeps every per-target probability and removes the coupling. The difference in joint Brier between this independent variant and Ours is the **penalty for ignoring pair dependence**. The test also reports the MLP's joint Brier, so the penalty can be read as a share of Ours' advantage over the MLP. It then splits mutual pairs into quartiles of neighbour separation and gives, per quartile, the penalty and the real detection correlation. That checks whether the coupling matters everywhere or only for the closest pairs.
 
-This backs three claims in the paper text: the joint Brier of Ours against independent pairs; the MLP's joint Brier, which the text implies ("a third of our 0.031 advantage") but which no table shows; and the claim that the penalty sits in the closest quarter of pairs, where ρ is negative, with ρ ≈ 0 elsewhere. For the simulator, this decides whether the pair branch of the abstraction is worth having. If the penalty is small everywhere, an independent per-target model would do just as well.
+This backs the paper's Table IV joint Brier column (Proposed 0.215 against Independent MNN 0.224) and four claims in its text: the penalty sits in the closest quarter of pairs, where ρ ≈ −0.25, and is below 0.002 elsewhere, where ρ ≈ 0; Ours reproduces the closest quarter's correlation (−0.22 against −0.25); and the closest quarter is where Ours gains most over the MLP (joint Brier 0.357 against 0.531). For the simulator, this decides whether the pair branch of the abstraction is worth having. If the penalty is small everywhere, an independent per-target model would do just as well.
 
 ## How
 
@@ -51,7 +51,7 @@ There is no hypothesis test and no p-value. Every quantity is an effect size wit
 
 ## Expectation
 
-**Overall.** If the pair model has learned real coupling, Ours has a lower joint Brier than the independent variant (positive penalty, CI above 0), and both beat the MLP. The independent variant should sit between Ours and the MLP: below the MLP because its marginals are Ours', above Ours because it drops the coupling. The paper text puts the penalty at roughly a third of the reference gap. Read `penalty_share` against that, with the penalty and gap CIs, not as an exact figure. A penalty near 0 would mean the pair branch's gain over the MLP comes almost entirely from better marginals. A negative penalty would mean Ours' coupling is worse than none.
+**Overall.** If the pair model has learned real coupling, Ours has a lower joint Brier than the independent variant (positive penalty, CI above 0), and both beat the MLP. The independent variant should sit between Ours and the MLP: below the MLP because its marginals are Ours', above Ours because it drops the coupling. Read `penalty_share` with the penalty and gap CIs, not as an exact figure. A penalty near 0 would mean the pair branch's gain over the MLP comes almost entirely from better marginals. A negative penalty would mean Ours' coupling is worse than none.
 
 **By separation.** The text's claim: the penalty is concentrated in the closest quarter of pairs (q1 of `nn_norm_range_sep`), where ρ is clearly negative (about −0.25), and close to 0 in q2–q4 with ρ ≈ 0. That pattern fits closely spaced targets competing for one detection cell, where detecting one masks the other. Things that would contradict it:
 - a penalty spread evenly across quartiles
@@ -64,6 +64,8 @@ There is no hypothesis test and no p-value. Every quantity is an effect size wit
 
 **Significance.** There are no p-values. With 2,884 pairs and roughly 720 per quartile, read the penalty CIs. In quartiles where the penalty is near 0, CIs crossing 0 are expected. The effect sizes are the penalty and the reference gap in joint-Brier units, and ρ.
 
+**Against the previous run.** The retrain uses the same code paths, feature cache, splits and seeds as the previous run (`2026-12-20_000538_9ea1730-dirty`), and the check refit reproduced the detection model and both baselines exactly. So every number should match that run, exactly or to within fit noise (about 1e-4: `load_class` builds its column list from a `set`, so column order, and with it a LightGBM fit, can differ between processes). A larger difference means the retrained files differ from the checked refit, or the cache or split changed. Trace it before reading anything else. The previous run also found the MLP's joint Brier as good as Ours' or better in q2–q4; the rerun should show the same.
+
 ## Caveats
 
 - **What `rho_real` measures.** It pools pairs with different marginals. Even pairs that are independent given their features show a nonzero pooled correlation if both targets' marginals move together across pairs (both near the radar, both in good channel conditions). So `rho_real` is not the within-pair dependence the joint models, and it can't be compared directly with `rho_implied_mean`, which is a mean of per-pair conditional correlations. `rho_sim_*` exists to make the comparison like for like. The paper's ρ values are most likely this pooled statistic, but the text doesn't say. Raise this when the numbers go into the paper.
@@ -71,11 +73,15 @@ There is no hypothesis test and no p-value. Every quantity is an effect size wit
 - **Quartile edges are estimated on the test pairs.** They are fixed across bootstrap resamples, so the CIs don't include uncertainty in the edges. Ties at an edge go to the upper bin.
 - **The penalty is in-sample for the pair model's marginals.** The independent variant reuses Ours' marginals, so it isn't a separately trained independent model. The penalty isolates the coupling, given Ours' marginals. A model trained to be independent could have learned different marginals.
 - **ρ per quartile is noisy.** With roughly 720 pairs, phi has a standard error of about 1/√720 ≈ 0.04, so ρ differences between quartiles smaller than about 0.1 should be read with the CIs.
+- **Model provenance (retrained).** Every model here is retrained by `uv run python -m scripts.train` (all model groups, on the `retrain-extreme` branch). It writes each file to its path in `src/model_paths.py`, with a `train_manifest.json` next to it recording the commit, environment, split settings and feature-file sha256.
+  - `models/extreme/full_classifier.joblib` comes from its `detection` group: CPU, deterministic, early stopping on a group split inside the training side.
+  - `src/evaluation/baselines/models/extreme/MLP.joblib` and `branch_rate.joblib` come from its `baselines` group, `fit_detection_baselines` in `src/evaluation/baselines/training.py`: `baseline_labels`, then the inner group split of the training side (32,198 of 40,085 rows). The MLP uses sklearn's ungrouped 10% early stopping and ignores the 7,887 inner-split rows passed in as `X_val`. The constant is fit on the same 32,198 rows. The cache has no nulls, so the MLP's imputer adds no flags and it has 21 inputs.
+  - These are the recipes that produced the earlier files, moved out of `detection_tests.py`. On 2026-12-21, before the retrain, the new code refit all three into a scratch folder, and their predictions matched the earlier files exactly (largest difference 0.0 on every row).
+  - Check every file's sha256 in `spec.json` against its manifest.
 - **Inherited caveats:**
   - The split is rebuilt from a polars hash. `data.md` should confirm the polars version and cache sha256 against `models/extreme/train_manifest.json`.
-  - Model files must match their sha256 in `spec.json`: `models/extreme/full_classifier.joblib` `42dae818…78abba`, `extreme/MLP.joblib` `b52018fe…5799`, `extreme/branch_rate.joblib` `d3edfe10…2f3f`.
+  - Model files must match their sha256 in `spec.json` and in their `train_manifest.json`.
   - Training pairs appear in both orders. The test pairs appear once (target_id a < b), and the joint Brier and ρ don't depend on the order.
-- **Code changed with this test.** `FullClassifier` now chooses its inputs through `indep_feature_names` / `pair_feature_names`, for the feature ablation. A model with no `drop_features`, including the existing pickle, gets exactly the columns and order it had before.
 - **Run time** is under a minute.
 
 ## Review notes

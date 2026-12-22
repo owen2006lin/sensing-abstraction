@@ -15,6 +15,8 @@ Run from the repo root (data and model paths are relative):
 """
 from src.data.load import load_pos, group_split, TEST_SIZE, SPLIT_SEED, CACHE_PATH, POS_NAME
 from src.components.position import FullPositionModel
+from src.model_paths import POSITION_MODEL_PATH
+from src.feature_building.nn import isolated_mask
 from src.components.range.range import RangeModel
 from src.components.range.regime import label_regime
 from src.evaluation.record import TestRecord
@@ -25,7 +27,7 @@ import numpy as np
 import polars as pl
 
 
-MODEL_PATH = "models/position_model.joblib"
+MODEL_PATH = POSITION_MODEL_PATH
 ERROR_COL = "range_error_m"
 SLICE_FEATURES = ["bistatic_range_m", "nn_norm_range_sep"]
 
@@ -91,7 +93,7 @@ def record_spec(record : TestRecord, range_model : RangeModel, y_train, train_ta
                     regime_counts = regime_counts(train_labels))
     record.add_data("test", tags = test_tags, role = "every W1, CRPS and CI is computed on these rows",
                     regime_counts = regime_counts(test_labels),
-                    n_null_nn_norm_range_sep = int(test_features["nn_norm_range_sep"].null_count()))
+                    n_isolated = int(isolated_mask(test_features["nn_norm_range_sep"], "nn_norm_range_sep").sum()))
 
     record.add_model("climatology", role = "training side range errors resampled with replacement, no features")
     record.add_model("gaussian", role = "N(mean, std) of the training side range errors (numpy std, ddof 0)",
@@ -151,9 +153,9 @@ def record_notes(record : TestRecord, table : pl.DataFrame, test_features : pl.D
         record.note(f"CRPSS CI crosses 0 for {r['model']}: [{r['crpss_lo']:.4f}, {r['crpss_hi']:.4f}].")
     record.note(f"'{REFERENCE}' is the CRPSS reference, so its crpss is 0 with CI [0, 0] by construction.")
 
-    n_null = int(test_features["nn_norm_range_sep"].null_count())
-    record.note(f"The nn_norm_range_sep slices drop the {n_null} test rows with a null separation (no neighbour); "
-                f"those rows are in the pooled scores.")
+    n_isolated = int(isolated_mask(test_features["nn_norm_range_sep"], "nn_norm_range_sep").sum())
+    record.note(f"The nn_norm_range_sep slices drop the {n_isolated} isolated test rows (no neighbour, separation at "
+                f"its fill value or null); those rows are in the pooled scores.")
 
 
 

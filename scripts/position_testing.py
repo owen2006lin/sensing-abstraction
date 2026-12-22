@@ -18,6 +18,7 @@ import argparse
 import numpy as np
 import polars as pl
 
+from src.feature_building.nn import isolated_mask
 from src.data.load import load_pos, group_split, TEST_SIZE, SPLIT_SEED, CACHE_PATH, POS_NAME
 from src.components.position import FullPositionModel
 from src.evaluation.baselines.position_classes import ERROR_COL, QuantileErrorModel
@@ -97,7 +98,7 @@ def record_spec(record : TestRecord, position_model, train_tags, test_tags, test
                               "test_size" : TEST_SIZE, "random_state" : SPLIT_SEED})
     record.add_data("train", tags = train_tags, role = "climatology resamples its errors")
     record.add_data("test", tags = test_tags, role = test_role,
-                    n_null_nn_norm_range_sep = int(test_features["nn_norm_range_sep"].null_count()))
+                    n_isolated = int(isolated_mask(test_features["nn_norm_range_sep"], "nn_norm_range_sep").sum()))
 
     record.add_model("climatology", role = "training side 3D errors resampled with replacement, no features")
     record.add_model("direct (B2)", QuantileErrorModel.load(BASELINE_PATH), path = BASELINE_PATH,

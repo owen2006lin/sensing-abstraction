@@ -108,21 +108,38 @@ def far_plus_quintile(separation, breaks) -> np.ndarray:
     return 1 + np.searchsorted(breaks, separation, side = "left")
 
 
+def legacy_far_plus_quintile(nn_dist, far_plus_pool : pl.DataFrame) -> int:
+    "the pre-fix rule: breaks from the pool's non null separations, and NaN (no neighbour) beats no break, so 1"
+    breaks = [far_plus_pool.get_column("nn_norm_range_sep").quantile(p) for p in FAR_PLUS_QUANTILES]
+    return 1 + sum(nn_dist > b for b in breaks)
+
+
 class NonBulkModel(Component):
     def __init__ (self, distributions = None):
         self.distributions = distributions
         self.far_plus_fill = None       # null nn_norm_range_sep in far+ is replaced by this (max of the far+ pool)
         self.far_plus_breaks = None
 
+    # Models saved before the far+ fix (e.g. models/position_model.joblib, sha256 b732d71b..., behind the paper's
+    # position results) have neither far_plus_fill nor far_plus_breaks. They keep sampling far+ the way they were
+    # fit: see legacy_far_plus_quintile
+    def is_legacy(self) -> bool:
+        return getattr(self, "far_plus_breaks", None) is None
+
     def describe(self):
+        if self.is_legacy():
+            far_plus = ("far+ resampled within nn_norm_range_sep quintiles, legacy binning (model saved before the "
+                        "far+ fix): breaks from the pool at sampling time, null separation falls in quintile 1")
+        else:
+            far_plus = "far+ resampled within nn_norm_range_sep quintiles, null separation set to the far+ pool's max"
         out = {"settings" : {"regions" : REGION_NAMES[1:],
                              "sampling" : "empirical resampling per region + jitter (src/components/range/jitter.py), "
-                                          "far+ resampled within nn_norm_range_sep quintiles, null separation set to "
-                                          "the far+ pool's max"}}
+                                          + far_plus}}
         if self.distributions is not None:
-            out["fitted"] = {"rows_per_region" : {r : d.height for r, d in zip(REGION_NAMES[1:], self.distributions)},
-                             "far_plus_fill" : self.far_plus_fill,
-                             "far_plus_breaks" : [float(b) for b in self.far_plus_breaks]}
+            out["fitted"] = {"rows_per_region" : {r : d.height for r, d in zip(REGION_NAMES[1:], self.distributions)}}
+            if not self.is_legacy():
+                out["fitted"]["far_plus_fill"] = self.far_plus_fill
+                out["fitted"]["far_plus_breaks"] = [float(b) for b in self.far_plus_breaks]
         return out
 
     def fit(self, X, y, regions = REGION_NAMES[1:]):
@@ -150,14 +167,18 @@ class NonBulkModel(Component):
 
     def sample(self, df, rng):
         distributions = self.distributions
+        legacy = self.is_legacy()
         df = df.select(["nn_norm_range_sep", "region"]).to_numpy()
         ret = []
         for nn_dist, type in df:
             type = int(type)
             distr = distributions[type-1]
             if type == 3:
-                separation = self.far_plus_fill if np.isnan(nn_dist) else nn_dist
-                q = far_plus_quintile(separation, self.far_plus_breaks)
+                if legacy:
+                    q = legacy_far_plus_quintile(nn_dist, distr)
+                else:
+                    separation = self.far_plus_fill if np.isnan(nn_dist) else nn_dist
+                    q = far_plus_quintile(separation, self.far_plus_breaks)
                 quintile_df = distr.filter(pl.col("quintile") == q)
                 error = rng.choice(quintile_df["range_error_m"].to_numpy().ravel())
             else:

@@ -31,7 +31,7 @@ Run from the repo root (data and model paths are relative):
     uv run python -m scripts.detection_testing --tests extreme      # the combined record on the extreme fill cache
     uv run python -m scripts.detection_testing --tests pairs        # pair dependence
     uv run python -m scripts.detection_testing --tests ablation     # feature ablation (train the ablation models first,
-                                                                    # see ABLATION_MODEL_PATHS in detection_tests.py)
+                                                                    # with scripts.train --only ablations)
 """
 import argparse
 from pathlib import Path
@@ -474,9 +474,7 @@ ABLATION_KEYS = [("non_mutual", "brier"), ("mutual", "brier"), ("pooled", "brier
 def load_ablations() -> dict:
     missing = [name for name, path in ABLATION_MODEL_PATHS.items() if not Path(path).exists()]
     if missing:
-        commands = "; ".join(f"uv run python -m scripts.train --only detection --cache-dir {EXTREME_CACHE_PATH} "
-                             f"--out {Path(ABLATION_MODEL_PATHS[name]).parent} {ABLATION_RECIPES[name]}" for name in missing)
-        raise SystemExit(f"missing ablation models {missing}, train them with: {commands}")
+        raise SystemExit(f"missing ablation models {missing}, train them with: uv run python -m scripts.train --only ablations")
     return {name : FullClassifier.load(path) for name, path in ABLATION_MODEL_PATHS.items()}
 
 

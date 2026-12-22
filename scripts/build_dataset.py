@@ -1,8 +1,8 @@
 """
 Build the feature caches from data/raw.
 
-    uv run python -m scripts.build_dataset                                       # into data/feature_cache/
-    uv run python -m scripts.build_dataset --cache-dir data/feature_cache_extreme/
+    uv run python -m scripts.build_dataset                         # into CACHE_PATH (data/feature_cache_extreme/)
+    uv run python -m scripts.build_dataset --cache-dir <folder>
 """
 import argparse
 import sys
@@ -13,7 +13,7 @@ from src.feature_building.geo import build_geometry_features
 from src.feature_building.quantization import build_angle_features
 from src.feature_building.snr import build_snr_features
 from src.feature_building.feature_selector import process_indep_features, process_pair_features, process_pos_features, process_classifier_features
-from src.data.load import load_raw, label_error
+from src.data.load import load_raw, label_error, CACHE_PATH
 
 PATH = "data/raw"
 csvs = ["target", "detection", "error", "snr"]
@@ -21,7 +21,7 @@ KEYS = ['scenario_id', 'drop_id', 'target_id']
 
 # parse_known_args: scripts/train.py runs this file with its own arguments still in sys.argv
 _parser = argparse.ArgumentParser(description = "Build the feature caches from data/raw")
-_parser.add_argument("--cache-dir", default = "data/feature_cache/", help = "output directory (default data/feature_cache/)")
+_parser.add_argument("--cache-dir", default = CACHE_PATH, help = f"output directory (default {CACHE_PATH})")
 CACHE_DIR = _parser.parse_known_args()[0].cache_dir.rstrip("/") + "/"
 Path(CACHE_DIR).mkdir(parents = True, exist_ok = True)
 

@@ -4,8 +4,8 @@ test: feature_ablation
 script: scripts/detection_testing.py
 status: verified
 author: claude-opus-5-5
-written: 2026-12-20T00:04:06
-reviewed: 2026-12-20T00:05:26
+written: 2026-12-21T19:23:14
+reviewed: 2026-12-21T19:24:13
 ---
 
 # detection / feature_ablation
@@ -14,7 +14,7 @@ reviewed: 2026-12-20T00:05:26
 
 This test asks two questions about the full classifier's ("Ours") inputs. Each is answered by retraining Ours with fewer inputs and scoring the retrain against the full model on held-out scenes.
 
-**1. What does each feature group contribute?** Ours is retrained with one group left out. This is Table II, rows "No SNR/channel" and "No NN distance". The two groups are the main physical inputs to the detection abstraction:
+**1. What does each feature group contribute?** Ours is retrained with one group left out. This is the paper's Table IV, rows "No SNR/channel" and "No NN distance". The two groups are the main physical inputs to the detection abstraction:
 - **SNR/channel:** how strong and how clean the link-level signal is
 - **NN distance:** how close the nearest other target is, the multi-target interference input
 
@@ -39,20 +39,22 @@ If dropping a group barely changes the scores, the abstraction doesn't need it, 
 
    Branch matching (`indep_mutual_split` over `MATCH_COLS`) still reads `nn_norm_range_sep` from the data, so every target stays in the same branch. Only the model inputs change.
 
-   Each model was trained by `scripts/train.py --only detection --cache-dir data/feature_cache_extreme/ --out <dir> <recipe>`, with the recipes in `ABLATION_RECIPES`. Otherwise the recipe is the full model's: same split, same fit / early-stopping group split inside the training side, `INDEP_PARAMS` / `PAIR_PARAMS`, CPU, deterministic. Each folder has a `train_manifest.json` with `dropped_features`.
+   Each ablation is trained by `scripts/train.py --only ablations`, which replays its recipe from `ABLATION_RECIPES` in `src/model_paths.py` (the same flags as `--only detection --out <dir> <recipe>`) and writes it to its path in `ABLATION_MODEL_PATHS`. The full model comes from the same command's `detection` group. Otherwise the recipe is the full model's: same split, same fit / early-stopping group split inside the training side, `INDEP_PARAMS` / `PAIR_PARAMS`, CPU, deterministic. Each folder has a `train_manifest.json` with `dropped_features`.
 
    **One deviation, for SNR channel only:** its independent model early-stops on `binary_logloss` (`--indep-metric binary_logloss`) instead of `INDEP_PARAMS`' AUC and average precision. With these few inputs, the ranking of the targets, and so the AUC, settles early. With the standard recipe, AUC stopping halted at 28 trees, with the probabilities still squeezed towards the base rate. In a check on the test rows the predictions spanned only [0.39, 0.97], and the non-mutual ECE was worse than the constant's. That model would have overstated the fidelity gap through a training artefact, not missing information. Log loss is a proper score, so it keeps boosting until the probabilities are calibrated. Retrained that way, the predictions spanned [0.011, 0.998]. The pair models already stop on `multi_logloss`, so they are unaffected. The full model and the two group ablations keep AUC stopping. Their probabilities span the full range, so the deviation isn't needed there.
 
-   | model | recipe | file | sha256 | inputs (indep / pair) | best iteration (indep / pair) |
-   |---|---|---|---|---|---|
-   | full classifier | (every feature) | `models/extreme/full_classifier.joblib` | `42dae818…78abba` | 21 / 39 | 99 / 174 |
-   | no snr channel | `--drop-features snr_channel` | `models/extreme/no_snr_channel/full_classifier.joblib` | `c812b7d0…ebbf` | 12 / 21 | 255 / 317 |
-   | no nn distance | `--drop-features nn_distance` | `models/extreme/no_nn_distance/full_classifier.joblib` | `d42cac7e…7d8f` | 19 / 37 | 86 / 279 |
-   | snr channel only | `--keep-features snr_channel --indep-metric binary_logloss` | `models/extreme/snr_channel_only/full_classifier.joblib` | `fead35a9…23f0` | 9 / 18 | 149 / 134 |
+   | model | recipe | file | inputs (indep / pair) | best iteration of the earlier fit (indep / pair) |
+   |---|---|---|---|---|
+   | full classifier | (every feature) | `models/extreme/full_classifier.joblib` | 21 / 39 | 99 / 174 |
+   | no snr channel | `--drop-features snr_channel` | `models/extreme/no_snr_channel/full_classifier.joblib` | 12 / 21 | 255 / 317 |
+   | no nn distance | `--drop-features nn_distance` | `models/extreme/no_nn_distance/full_classifier.joblib` | 19 / 37 | 86 / 279 |
+   | snr channel only | `--keep-features snr_channel --indep-metric binary_logloss` | `models/extreme/snr_channel_only/full_classifier.joblib` | 9 / 18 | 149 / 134 |
+
+   The retrained files' sha256 and best iterations are in `spec.json`; the best iterations should match the table.
 
 3. **Data and split.** `load_test_split()` gives the same held-out side as `detection/brier`: `data/feature_cache_extreme/full_class_features.csv`, `group_split(..., test_size = 0.2, random_state = 42)` grouped by a polars hash of (`scenario_id`, `drop_id`). Earlier runs had 9,914 test targets, with 4,146 non-mutual and 2,884 mutual pairs. All five models are scored on the same rows.
 4. **Compared models**, each in `(indep_preds, pair_preds)` form:
-   - `constant` (`extreme/branch_rate.joblib`), kept as the BSS reference so the rows read like Table I
+   - `constant` (`extreme/branch_rate.joblib`), kept as the BSS reference so the rows read like Table III
    - `full classifier`
    - `no snr channel`
    - `no nn distance`
@@ -94,6 +96,8 @@ Expect, in order of size:
 
 **Significance.** There are no p-values. With 1000 paired resamples and thousands of targets, small deltas can still have CIs that exclude 0. Judge whether a delta is large enough to matter against the Ours vs constant and Ours vs MLP gaps.
 
+**Against the previous run.** The retrain uses the same code paths, cache, splits, seeds and recipes as the previous run (`2026-12-20_000721_9ea1730-dirty`). The full model and the constant reproduced exactly in a check refit. The ablations were not checked, but they go through the same `FullClassifier` fit with their recipes. Expect every row to match that run, exactly or to within fit noise (about 1e-4, see the first caveat). A larger difference in an ablation row, with the full row unchanged, would point at its recipe or its fit.
+
 ## Caveats
 
 - **One fit per model.** Each ablation is a single retrain, so its delta includes the ordinary difference between two fits, which one fit can't separate from the effect of the group. The training is deterministic, but the column order is not fully stable across processes (`load_class` builds its column list from a `set`), so retrains are not byte-identical. Earlier retrains on the same data agreed to 4–5 decimal places, so deltas larger than about 1e-4 are not fit noise.
@@ -108,7 +112,7 @@ Expect, in order of size:
   - The Murphy decomposition is approximate.
   - The constant BSS reference knows the branch.
   - Bootstrap CI width depends on the number of test scenes.
-- **Provenance.** The three ablation models were trained on 2026-12-19/20 from uncommitted code: the `FullClassifier.drop_features` change and the `scripts/train.py` `--drop-features` / `--keep-features` / `--indep-metric` options. `models/extreme/snr_only/` holds an earlier scalar-SNR model (`rss_total_db` alone) that this test no longer uses. The full model was trained earlier, before that change. With no `drop_features`, the change leaves the model's inputs and their order exactly as they were.
+- **Provenance (retrained).** Every model here is retrained by `uv run python -m scripts.train` (all model groups, on the `retrain-extreme` branch), which writes each file to its path in `src/model_paths.py` with a `train_manifest.json` next to it (commit, environment, split, feature-file sha256, `dropped_features`). The baseline constant comes from its `baselines` group (`src/evaluation/baselines/training.py`). A check refit on 2026-12-21 reproduced the full model and the constant exactly; the ablations were not part of that check. `models/extreme/snr_only/` holds an earlier scalar-SNR model (`rss_total_db` alone) that this test does not use and the retrain does not touch.
 - **Feature names, seen while reading `build_snr_features`.** `dom_excess_delay` is computed as an RSS gap (dominant path RSS − first path RSS), and `first_rss_minus_dom` as a delay gap. The two names look swapped. The scores in this test don't depend on the names, but both features are inputs to SNR channel only, so anyone reading that model's feature importances should know.
 - **Run time** is one to two minutes, mostly the bootstrap.
 

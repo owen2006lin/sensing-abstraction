@@ -73,6 +73,14 @@ TESTS = {
                         "for climatology, a Gaussian and the range model, plus W1 / CRPS sliced by range and separation",
         },
     },
+    "efficiency" : {
+        "inference_timing" : {
+            "script" : "scripts/inference.py",
+            "summary" : "Paper Table VII: wall clock time of the abstraction on the test drops, from target geometry "
+                        "and multipath components to detections and 3D position errors, per stage, over separate "
+                        "invocations",
+        },
+    },
 }
 
 

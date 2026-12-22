@@ -4,8 +4,8 @@ test: ece_mc_null
 script: scripts/detection_testing.py
 status: verified
 author: claude-opus-5-5
-written: 2026-12-19T23:24:07
-reviewed: 2026-12-19T23:24:32
+written: 2026-12-21T19:23:13
+reviewed: 2026-12-21T19:24:12
 ---
 
 # detection / ece_mc_null
@@ -31,7 +31,7 @@ Calibration matters for the simulator because the abstraction samples detections
    - Every model was trained on the 80% side. All metrics use the 20% side (`inf_df`, `y_val`).
    - The paper states 9,914 test targets: 4,146 non-mutual and 2,884 mutual pairs (5,768 mutual targets). `spec.json` must confirm these counts.
 2. **Models** (`cached_models`). These are the same three as in `detection/brier`, each in `(indep_preds, pair_preds)` form:
-   - **constant**: a `BranchRateClassifier` loaded from `src/evaluation/baselines/models/extreme/branch_rate.joblib`, the paper's Table I "Constant". It ignores every feature. It predicts the training detection rate of non-mutual targets for every non-mutual target, and the training frequencies of the 4 pair outcomes for every mutual pair (`branch_preds`). Its pair joint therefore keeps the training correlation between the two targets. Both were fit on the inner group split of the training side, the same 32,198 rows the MLP was fit on.
+   - **constant**: a `BranchRateClassifier` loaded from `src/evaluation/baselines/models/extreme/branch_rate.joblib`, the paper's Table III "Constant". It ignores every feature. It predicts the training detection rate of non-mutual targets for every non-mutual target, and the training frequencies of the 4 pair outcomes for every mutual pair (`branch_preds`). Its pair joint therefore keeps the training correlation between the two targets. Both were fit on the inner group split of the training side, the same 32,198 rows the MLP was fit on.
    - **mlp** (B4): `MLP` from `src/evaluation/baselines/models/extreme/MLP.joblib`, using the 21 `IndepFeature` columns only, with no missing-value flags.
    - The MLP is mapped onto branches by `to_branch_preds`, with its pair joint the product of the marginals.
    - **full classifier**: `models/extreme/full_classifier.joblib`, an independent LightGBM model for non-mutual targets and a 4-class LightGBM pair model for mutual pairs.
@@ -71,6 +71,8 @@ Calibration matters for the simulator because the abstraction samples detections
 
 **Relation to the Brier MC null.** ECE measures average bias within bins. It cannot see over- or underconfidence that cancels inside a bin. The Brier null in `detection/brier` is sensitive to sharpness but averages over all targets. If a model rejects one test and not the other, that says which kind of miscalibration it has.
 
+**Against the previous run.** The retrain uses the same code paths, feature cache, splits and seeds as the previous run (`2026-12-19_232758_9ea1730-dirty`), and the check refit reproduced the detection model and both baselines exactly. So every number should match that run, exactly or to within fit noise (about 1e-4: `load_class` builds its column list from a `set`, so column order, and with it a LightGBM fit, can differ between processes). A larger difference means the retrained files differ from the checked refit, or the cache or split changed. Trace it before reading anything else.
+
 ## Caveats
 
 - **Finite-sample ECE is positive even for a calibrated model,** and the noise part is larger on smaller branches. Raw ECE values therefore partly reflect branch size: 4,146 non-mutual targets, 5,768 mutual, 9,914 pooled. The p-value accounts for this; the ECE value does not. Comparing models on the same branch is fair, but comparing branches with each other is only rough.
@@ -80,11 +82,11 @@ Calibration matters for the simulator because the abstraction samples detections
 - **Null assumptions.** The null assumes targets are independent given their probabilities, which is the simulator's own assumption. Correlation within a drop beyond what the pair model captures would make the null too narrow and the p-values too small. For the MLP, the null draws pairs from its independent product; for the constant, from its training pair-outcome frequencies.
 - **p floor** is 1/1001 ≈ 0.0010.
 - **Split reproducibility.** The held-out set is rebuilt at evaluation time from a polars hash of (`scenario_id`, `drop_id`). A different polars version or feature cache from training time could change the split and leak training scenes into the test side. `models/extreme/train_manifest.json` records both. `data.md` should confirm the run matches.
-- **Model provenance.** The models are the same files and caveats as in `detection/brier`.
-  - `src/evaluation/baselines/models/extreme/MLP.joblib` was fit on 2026-12-19 by `fit_detection_baselines` in `detection_tests.py` on the extreme-fill cache: `baseline_labels`, then the inner group split of the training side (32,198 of 40,085 rows), with sklearn's ungrouped 10% early stopping. The cache has no nulls, so its imputer adds no flags and it has 21 inputs.
-  - `src/evaluation/baselines/models/extreme/branch_rate.joblib` was fit on 2026-12-19 on the same 32,198 rows and reproduces the paper's Constant column. It is byte-identical to the earlier `branch_rate.joblib`, since it uses only labels.
-  - `models/extreme/full_classifier.joblib` was trained on 2026-12-19 by `scripts/train.py --only detection --cache-dir data/feature_cache_extreme/ --out models/extreme`: CPU, deterministic, early stopping on a group split inside the training side (`models/extreme/train_manifest.json`).
-  - Check the sha256 of all three in `spec.json`.
+- **Model provenance (retrained).** Every model here is retrained by `uv run python -m scripts.train` (all model groups, on the `retrain-extreme` branch). It writes each file to its path in `src/model_paths.py`, with a `train_manifest.json` next to it recording the commit, environment, split settings and feature-file sha256.
+  - `models/extreme/full_classifier.joblib` comes from its `detection` group: CPU, deterministic, early stopping on a group split inside the training side.
+  - `src/evaluation/baselines/models/extreme/MLP.joblib` and `branch_rate.joblib` come from its `baselines` group, `fit_detection_baselines` in `src/evaluation/baselines/training.py`: `baseline_labels`, then the inner group split of the training side (32,198 of 40,085 rows). The MLP uses sklearn's ungrouped 10% early stopping and ignores the 7,887 inner-split rows passed in as `X_val`. The constant is fit on the same 32,198 rows. The cache has no nulls, so the MLP's imputer adds no flags and it has 21 inputs.
+  - These are the recipes that produced the earlier files, moved out of `detection_tests.py`. On 2026-12-21, before the retrain, the new code refit all three into a scratch folder, and their predictions matched the earlier files exactly (largest difference 0.0 on every row).
+  - Check every file's sha256 in `spec.json` against its manifest.
 
 - **Nearest-neighbour encoding (for the run details and appendix only, not the current write-up).** The idea originally settled on fills a missing nearest neighbour with extreme values, so isolated targets are treated as the most separated. The original tests of 2026-12-19 used a cache where these values were null, and the MLP filled them with the mean plus a flag, which was incorrect. The MLP performed better that way, but that is not the agreed design and isn't physically consistent. This test uses the agreed encoding, which settles the question. Exploring the other direction is future work, not now.
 

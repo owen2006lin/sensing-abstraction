@@ -5,17 +5,18 @@ from src.evaluation.suites.c2st_classes import C2ST
 from src.evaluation.suites.error_metrics import (scene_ids, tile_frame, to_draws, w1_null, plot_w1_null, score_models,
                                           print_table, slice_metrics, plot_slices, plot_marginals)
 from src.data.features import PosFeature
+from src.model_paths import POSITION_MODEL_PATH, QUANTILE_PATH
 import numpy as np
 import polars as pl
 import plotly.graph_objects as go
 
 
-MODEL_PATH = "models/position_model.joblib"
-BASELINE_PATH = "src/evaluation/baselines/models/quantile.joblib"
+MODEL_PATH = POSITION_MODEL_PATH
+BASELINE_PATH = QUANTILE_PATH
 # FullPositionModel output column for the exact 3D error, compared against ERROR_COL
 OUT_COL = "err_3d"
 
-# Same group split as the notebook that trained position_model, so X_val is held out
+# Same group split as scripts/train.py, so X_val is held out
 tags, labels, features = load_pos()
 [X, X_val, y, y_val, t, t_val] = group_split(tags, labels, features, return_tags = True)
 

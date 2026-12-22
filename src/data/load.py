@@ -6,7 +6,10 @@ from src.data.features import IndepFeature, PairFeature, PosFeature
 from sklearn.model_selection import train_test_split
 from src.feature_building.snr import build_snr_features
 
-CACHE_PATH = "data/feature_cache/"
+# The feature cache every model is trained and evaluated on: isolated targets' neighbour features at their
+# "infinitely far" values (src/feature_building/nn.py). data/feature_cache/ is the older null-encoded cache, kept
+# only so the earlier combined_detection records stay reproducible; current code can't rebuild it
+CACHE_PATH = "data/feature_cache_extreme/"
 INDEP_NAME = "indep_features.csv"
 PAIR_NAME = "pair_features.csv"
 ERROR_NAME = "error_features.csv"

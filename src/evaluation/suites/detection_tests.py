@@ -1,6 +1,9 @@
-from src.data.load import load_class, load_pos, group_split, split_pairs, FEATURE_COLS, SHARED_FEATURES
+from src.data.load import load_class, load_pos, group_split, split_pairs, FEATURE_COLS, SHARED_FEATURES, CACHE_PATH
 from src.components.detection import FullClassifier, MATCH_COLS
 from src.evaluation.baselines.detection_classes import ConstantClassifier, BranchRateClassifier, MLP, ERROR_COLS, MAX_FILL_COLS
+from src.evaluation.baselines.training import baseline_labels
+from src.model_paths import (DETECTION_MODEL_PATH, ABLATION_MODEL_PATHS, ABLATION_RECIPES,
+                             MLP_PATH as PRODUCTION_MLP_PATH, BRANCH_RATE_PATH as PRODUCTION_BRANCH_RATE_PATH)
 from src.evaluation.suites.c2st_classes import C2ST
 from src.data.features import IndepFeature
 from src.feature_building.feature_selector import indep_mutual_split, process_pair_features
@@ -12,25 +15,12 @@ import plotly.graph_objects as go
 
 
 # Extreme fill (the agreed encoding) : feature cache rebuilt with isolated targets' neighbour features at their
-# "infinitely far" values (src/feature_building/nn.py), and every model trained on it
-EXTREME_CACHE_PATH = "data/feature_cache_extreme/"
-EXTREME_MODEL_PATH = "models/extreme/full_classifier.joblib"
-EXTREME_BRANCH_RATE_PATH = "src/evaluation/baselines/models/extreme/branch_rate.joblib"
-EXTREME_MLP_PATH = "src/evaluation/baselines/models/extreme/MLP.joblib"
-
-# Feature ablations of the full classifier on the extreme fill cache (groups : FEATURE_GROUPS in src/data/features.py),
-# each trained by scripts/train.py --only detection --cache-dir data/feature_cache_extreme/ --out <its folder> <recipe>
-# snr channel only : the SNR / channel block alone, no geometry and no neighbour features (_a / _b of it for pairs)
-ABLATION_MODEL_PATHS = {
-    "no snr channel" : "models/extreme/no_snr_channel/full_classifier.joblib",
-    "no nn distance" : "models/extreme/no_nn_distance/full_classifier.joblib",
-    "snr channel only" : "models/extreme/snr_channel_only/full_classifier.joblib",
-}
-ABLATION_RECIPES = {
-    "no snr channel" : "--drop-features snr_channel",
-    "no nn distance" : "--drop-features nn_distance",
-    "snr channel only" : "--keep-features snr_channel --indep-metric binary_logloss",   # AUC stopping halts at 28 trees, squeezed probabilities
-}
+# "infinitely far" values (src/feature_building/nn.py), and every model trained on it. The model paths, and the
+# feature ablations with their scripts/train.py recipes, live in src/model_paths.py (scripts/train.py writes them)
+EXTREME_CACHE_PATH = CACHE_PATH
+EXTREME_MODEL_PATH = DETECTION_MODEL_PATH
+EXTREME_BRANCH_RATE_PATH = PRODUCTION_BRANCH_RATE_PATH
+EXTREME_MLP_PATH = PRODUCTION_MLP_PATH
 
 # Null cache (before 2026-12-19) : isolated targets' neighbour features were null (nn.py's fill was overwritten),
 # MLPs mean imputed them with a missing flag. Kept so the earlier records stay reproducible (combined_detection)
@@ -41,7 +31,7 @@ NULL_MLP_PATH = "src/evaluation/baselines/models/MLP.joblib"
 MLP_MAXFILL_PATH = "src/evaluation/baselines/models/MLP_maxfill.joblib"   # null cache MLP with separations max filled
 CONSTANT_PATH = "src/evaluation/baselines/models/constant.joblib"          # B1, one pooled rate (not in cached_models)
 
-# Detection defaults : the extreme fill cache and models. Detection only, the position pipeline keeps CACHE_PATH
+# Detection defaults : the extreme fill cache and models (the position pipeline uses the same cache)
 DETECTION_CACHE_PATH = EXTREME_CACHE_PATH
 MODEL_PATH = EXTREME_MODEL_PATH
 BRANCH_RATE_PATH = EXTREME_BRANCH_RATE_PATH       # the paper's "Constant", per branch rates
@@ -459,14 +449,7 @@ def independent_pairs(pair_preds):
     return product_of_marginals(pair_preds[:, 2] + pair_preds[:, 3], pair_preds[:, 1] + pair_preds[:, 3])
 
 
-# Baselines also learn the error distribution, so attach the load_pos() errors to the detection labels (null if missed)
-def baseline_labels(labels, tags, error_cols = ERROR_COLS):
-    pos_tags, pos_labels, _ = load_pos()
-    errors = pl.concat([pos_tags, pos_labels.select(error_cols)], how = "horizontal")
-
-    return (pl.concat([labels, tags], how = "horizontal")
-              .join(errors, on = ["scenario_id", "drop_id", "target_id"], how = "left", maintain_order = "left")
-              .select(["detected", *error_cols]))
+# baseline_labels (detection labels with the load_pos() errors attached) : src/evaluation/baselines/training.py
 
 #--------------------------------------------------------------------------------------------------------------------#
 
@@ -859,23 +842,7 @@ def paired_deltas(model : FullClassifier, X, labels, models : dict, ref : str, k
 #--------------------------------------------------------------------------------------------------------------------#
 
 # Example usage (only when run directly, so importing this module doesn't refit / overwrite the cached baselines):
-# Fit the constant (per branch rates) and B4 on one feature cache, with the same recipe as below : baseline labels,
-# then an inner group split of the train side, fit on its first part
-def fit_detection_baselines(cache_path : str, branch_rate_path : str, mlp_path : str):
-    from pathlib import Path
-    cache_tags, cache_labels, cache_features = load_class(path = cache_path)
-    [X_train, _, y_train, _, t_train, _] = group_split(cache_tags, cache_labels, cache_features, return_tags = True)
-    y_base = baseline_labels(y_train, t_train)
-    [X_b4, X_b4_val, y_b4, y_b4_val, t_b4, _] = group_split(t_train, y_base, X_train, return_tags = True)
-
-    Path(mlp_path).parent.mkdir(parents = True, exist_ok = True)
-    mlp = MLP().fit(X_b4, y_b4, X_b4_val, y_b4_val)
-    mlp.save(mlp_path)
-    inner_fit_df = pl.concat([X_b4, y_b4.select("detected"), t_b4], how = "horizontal")
-    constant = BranchRateClassifier().fit(inner_fit_df, MATCH_COLS)
-    constant.save(branch_rate_path)
-    return constant, mlp, len(X_b4)
-
+# The baselines themselves are trained by scripts/train.py --only baselines (src/evaluation/baselines/training.py)
 
 if __name__ == "__main__":
     # Example usage:
