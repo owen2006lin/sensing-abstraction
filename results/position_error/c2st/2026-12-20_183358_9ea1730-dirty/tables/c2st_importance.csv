@@ -1,0 +1,76 @@
+model,feature,gain
+climatology,bistatic_range_m,14532.647810435295
+climatology,err_3d,12562.573771297932
+climatology,abs_frac_v,12175.446643710136
+climatology,abs_frac_u,11279.34769245386
+climatology,rss_max,4461.242455136776
+climatology,frac_v,2820.608754658699
+climatology,log_R,2551.331453728676
+climatology,frac_u,2457.368675327301
+climatology,rss_total_db,1956.624877357483
+climatology,nn_norm_range_sep,1566.103235399723
+climatology,rx_elevation_deg,1311.0739984869956
+climatology,nn_norm_ang_sep,843.359386909008
+climatology,k_factor_db,626.868911087513
+climatology,abs_bistatic_doppler_hz,377.67171745300294
+climatology,rx_azimuth_deg,352.20647848844527
+climatology,u_true,298.30910754203796
+climatology,aoa_spread_w,276.8861250162125
+climatology,rms_delay_spread,268.15632619857786
+climatology,v_true,229.3619549870491
+climatology,zoa_spread_w,215.00248148441315
+climatology,n_targets,169.38523976802827
+climatology,az_off_boresight,147.94879174232483
+climatology,n_mpc,145.78232300281525
+climatology,dom_excess_delay,20.20875370502472
+climatology,first_rss_minus_dom,9.368595933914184
+direct (B2),err_3d,4303.018420863152
+direct (B2),nn_norm_range_sep,958.4668738365174
+direct (B2),nn_norm_ang_sep,846.7110777378082
+direct (B2),bistatic_range_m,719.2852739572525
+direct (B2),abs_frac_v,706.8929326891899
+direct (B2),rx_elevation_deg,696.2327721238137
+direct (B2),frac_v,693.440300989151
+direct (B2),abs_bistatic_doppler_hz,678.8014237761497
+direct (B2),abs_frac_u,669.7060444712639
+direct (B2),rss_max,616.3387720704079
+direct (B2),frac_u,607.4525494098664
+direct (B2),rx_azimuth_deg,487.2248285293579
+direct (B2),u_true,431.4314839482307
+direct (B2),rms_delay_spread,326.51997032165525
+direct (B2),rss_total_db,326.02466118335724
+direct (B2),k_factor_db,273.62890549898145
+direct (B2),az_off_boresight,207.79724687337875
+direct (B2),log_R,173.12010204792023
+direct (B2),aoa_spread_w,161.10832625627518
+direct (B2),zoa_spread_w,142.70548030138016
+direct (B2),v_true,129.6886438369751
+direct (B2),n_targets,122.85002368688583
+direct (B2),n_mpc,69.06317969560624
+direct (B2),dom_excess_delay,17.239703965187072
+direct (B2),first_rss_minus_dom,14.130663990974426
+position model,err_3d,2632.400693678856
+position model,nn_norm_range_sep,822.3400974750518
+position model,nn_norm_ang_sep,816.4180993437767
+position model,abs_bistatic_doppler_hz,642.8839334011078
+position model,rx_elevation_deg,628.329312479496
+position model,bistatic_range_m,620.5898334383965
+position model,frac_v,613.9059321880341
+position model,abs_frac_v,607.269656419754
+position model,abs_frac_u,606.5953392744065
+position model,frac_u,558.2694386005402
+position model,rss_max,526.4168456077575
+position model,rx_azimuth_deg,447.12502373456954
+position model,u_true,347.1836327791214
+position model,rms_delay_spread,303.09302961826324
+position model,rss_total_db,302.17095383405683
+position model,k_factor_db,301.2093361735344
+position model,az_off_boresight,205.98909920454025
+position model,aoa_spread_w,167.99541499614716
+position model,zoa_spread_w,164.35070853233339
+position model,log_R,133.16076179742814
+position model,v_true,111.73506207466126
+position model,n_targets,95.73897776603698
+position model,n_mpc,86.57073756456376
+position model,dom_excess_delay,7.052341961860657
+position model,first_rss_minus_dom,6.875182032585144

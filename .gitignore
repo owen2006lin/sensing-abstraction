@@ -1,5 +1,6 @@
 *.html
 .venv/
 *.csv
+!results/**/tables/*.csv
 __pycache__/
 *.pyc
