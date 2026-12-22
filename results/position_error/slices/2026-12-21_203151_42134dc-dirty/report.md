@@ -1,12 +1,12 @@
 # position_error / slices : 2026-12-21_203151_42134dc-dirty
 
-**Run status:** agent_drafted
+**Run status:** reviewed
 
 | section | status | author | written | reviewed |
 |---|---|---|---|---|
 | Context | verified | claude-opus-5-5 | 2026-12-21T19:23:15 | 2026-12-21T19:24:13 |
 | Data and split | written | claude-opus-5-5 | 2026-12-21T20:36:51 | no sign-off |
-| Analysis | draft | claude-opus-5-5 | 2026-12-21T20:36:51 | – |
+| Analysis | verified | claude-opus-5-5 | 2026-12-21T20:36:51 | 2026-12-21T22:40:05 |
 
 | key | value |
 |---|---|
@@ -666,14 +666,14 @@ Per-bin values are from `tables/slices_*.csv`; best-model counts from the comput
 - **No strong trend in Ours' W1.** Confirmed for `bistatic_range_m` (0.031–0.080 m with no monotone trend) and `az_off_boresight` (0.030–0.095 m, largest in the 27.6° bin). Against `rx_elevation_deg` and `nn_norm_range_sep`, each has one clear outlier bin (below).
 - **The highest elevation bin should be Ours' weakest.** Not met, as in the previous run. The weakest is the lowest-elevation bin (centre 2.8°): W1 0.2074 m, CRPS 0.3437 m. The highest bin (54.1°) has W1 0.063 m and CRPS 0.165 m. Every model is worst at the lowest elevation (B2 W1 0.2241 m, climatology 0.5603 m), so that bin is hard for all of them, not a fault specific to Ours' angle model.
 - **Ours should track ISAC in the closest-neighbour bin.** Partly. That bin (centre 2.3) is Ours' second-weakest in W1 (0.1664 m) and its weakest in CRPS (0.6117 m). But it is also every model's weakest CRPS bin: B2 0.6538 m, climatology 1.268 m. Ours is lowest there on both measures, and its W1 is 55% of B2's.
-- **B2 close to Ours in mid-range bins, behind in heavy-tailed bins.** Confirmed. B2 is closest in the long-range bins (CRPS 0.115 against 0.071 m at 560 m), and furthest behind at low elevation and close separation. Its two lower W1 bins are mid-range: elevation 33.2° (B2 0.04540 m against Ours 0.05727 m, a 0.012 m gap) and separation 45.3 (0.04352 against 0.05430 m, a 0.011 m gap). In both bins Ours' CRPS is about half of B2's (0.0767 against 0.1499, 0.0863 against 0.1338).
+- **B2 close to Ours in mid-range bins, behind in heavy-tailed bins.** Not met in absolute terms. Along `bistatic_range_m`, B2's CRPS gap to Ours is 0.043–0.066 m in every bin, with no mid-range minimum. Its smallest gaps are in the hard bins: 0.020 m at the lowest elevation (0.3638 against 0.3437 m) and 0.042 m at the closest separation (0.6538 against 0.6117 m), plus 0.0093 m in the azimuth bin at −4.4°. Its largest are at high elevation and wide azimuth (0.126 m at 54.1° elevation). So B2 falls furthest behind where the angle grid matters most, not where the error is heavy-tailed. Its two lower W1 bins are mid-range: elevation 33.2° (B2 0.04540 m against Ours 0.05727 m, a 0.012 m gap) and separation 45.3 (0.04352 against 0.05430 m, a 0.011 m gap). In both bins Ours' CRPS is about half of B2's (0.0767 against 0.1499, 0.0863 against 0.1338).
 - **Against the previous run: same ordering.** Confirmed, see Change since last run.
 
 ### Effect size vs significance
 
 There are no p-values or CIs in this test. Read the bins as shape.
 
-- **Size of Ours' lead.** In CRPS, Ours beats B2 in every bin, by 0.042 m (closest-separation bin) up to 0.098 m (highest elevation). These are large next to the per-bin values (0.071–0.612 m).
+- **Size of Ours' lead.** In CRPS, Ours beats B2 in every bin, by 0.0093 m (azimuth bin at −4.4°) up to 0.126 m (highest elevation bin). Most gaps are 4–7 cm, against Ours' per-bin CRPS of 0.064–0.612 m.
 - **The two B2 W1 wins** are about 1 cm in mid-range bins with about 1,126 and 886 rows each. With no CI, a gap that size could be bin noise. It doesn't change any conclusion: Ours' CRPS is half of B2's in the same bins.
 - **The two weak bins** (lowest elevation, closest separation) are where every model does worst, so they mark hard conditions, not a model-specific failure.
 
@@ -682,7 +682,7 @@ There are no p-values or CIs in this test. Read the bins as shape.
 The previous run is `2026-12-20_192745_9ea1730-dirty`. It is not an exact rerun: 41 → 199 draws, the feature cache changed (isolated separations null → 1000), and B2 and Ours were retrained.
 
 - **The bins are the same.** Every bin has the same centre and the same row count in both runs (compared outside this record), including the 7,084 non-isolated rows of `nn_norm_range_sep`. So the comparison is bin for bin.
-- **Ours moved by at most 0.011 m in W1 and 0.004 m in CRPS in any bin.** The largest W1 change is the closest-separation bin, 0.155 → 0.1664 m, where the context said the far+ fix could act most. Its CRPS in that bin moved the other way, 0.6152 → 0.6117 m. With no CI, and draw noise at 41 against 199 draws, these shifts can't be told from noise.
+- **Ours moved by at most 0.011 m in W1 and 0.0047 m in CRPS in any bin.** The largest W1 change is the closest-separation bin, 0.155 → 0.1664 m, where the context said the far+ fix could act most. Its CRPS in that bin moved the other way, 0.6152 → 0.6117 m. With no CI, and draw noise at 41 against 199 draws, these shifts can't be told from noise.
 - **The weakest bins and their values are almost unchanged:** lowest elevation W1 0.2042 → 0.2074 m and CRPS 0.3422 → 0.3437 m.
 - **B2 and climatology** moved by similar amounts, a few millimetres per bin.
 - **The best-model counts are identical** to the previous run, in the same bins.

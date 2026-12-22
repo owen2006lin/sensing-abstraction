@@ -1,12 +1,12 @@
 # position_error / range_w1 : 2026-12-21_204901_42134dc-dirty
 
-**Run status:** agent_drafted
+**Run status:** reviewed
 
 | section | status | author | written | reviewed |
 |---|---|---|---|---|
 | Context | verified | claude-opus-5-5 | 2026-12-21T19:23:16 | 2026-12-21T19:24:15 |
 | Data and split | written | claude-opus-5-5 | 2026-12-21T20:53:37 | no sign-off |
-| Analysis | draft | claude-opus-5-5 | 2026-12-21T20:53:37 | – |
+| Analysis | verified | claude-opus-5-5 | 2026-12-21T20:53:37 | 2026-12-21T22:40:05 |
 
 | key | value |
 |---|---|

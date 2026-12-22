@@ -1,12 +1,12 @@
 # position_error / w1_crps : 2026-12-21_203139_42134dc-dirty
 
-**Run status:** agent_drafted
+**Run status:** reviewed
 
 | section | status | author | written | reviewed |
 |---|---|---|---|---|
 | Context | verified | claude-opus-5-5 | 2026-12-21T19:23:14 | 2026-12-21T19:24:13 |
 | Data and split | written | claude-opus-5-5 | 2026-12-21T20:35:38 | no sign-off |
-| Analysis | draft | claude-opus-5-5 | 2026-12-21T20:35:38 | – |
+| Analysis | verified | claude-opus-5-5 | 2026-12-21T20:35:38 | 2026-12-21T22:40:05 |
 
 | key | value |
 |---|---|

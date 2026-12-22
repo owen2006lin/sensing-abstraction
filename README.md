@@ -232,19 +232,19 @@ Each run writes a new record folder. Earlier runs are never overwritten.
 
 ## Run index
 
-All runs below use the models retrained on 2026-12-21 (commit `42134dc`). Their analyses are drafted and waiting for the author's sign-off.
+All runs below use the models retrained on 2026-12-21 (commit `42134dc`). Every analysis is signed off by the author.
 
 | Paper item | Test | Run | Analysis |
 |---|---|---|---|
-| Table III (Brier, BSS, AUROC) | `detection/brier` | [2026-12-21_192803_42134dc-dirty](results/detection/brier/2026-12-21_192803_42134dc-dirty/report.md) | awaiting sign-off |
-| Table III (ECE) | `detection/ece_mc_null` | [2026-12-21_192859_42134dc-dirty](results/detection/ece_mc_null/2026-12-21_192859_42134dc-dirty/report.md) | awaiting sign-off |
-| Table III (C2ST) | `detection/c2st` | [2026-12-21_201336_42134dc-dirty](results/detection/c2st/2026-12-21_201336_42134dc-dirty/report.md) | awaiting sign-off |
-| Table IV (joint Brier), §2b | `detection/pair_dependence` | [2026-12-21_201347_42134dc-dirty](results/detection/pair_dependence/2026-12-21_201347_42134dc-dirty/report.md) | awaiting sign-off |
-| Table IV (ablations), §2a | `detection/feature_ablation` | [2026-12-21_201521_42134dc-dirty](results/detection/feature_ablation/2026-12-21_201521_42134dc-dirty/report.md) | awaiting sign-off |
-| Table V (3D W1, CRPS) | `position_error/w1_crps` | [2026-12-21_203139_42134dc-dirty](results/position_error/w1_crps/2026-12-21_203139_42134dc-dirty/report.md) | awaiting sign-off |
-| Table V (range) | `position_error/range_w1` | [2026-12-21_204901_42134dc-dirty](results/position_error/range_w1/2026-12-21_204901_42134dc-dirty/report.md) | awaiting sign-off |
-| Table V (C2ST) | `position_error/c2st` | [2026-12-21_201643_42134dc-dirty](results/position_error/c2st/2026-12-21_201643_42134dc-dirty/report.md) | awaiting sign-off |
-| Table VI | `position_error/angle_w1` | [2026-12-21_211124_42134dc-dirty](results/position_error/angle_w1/2026-12-21_211124_42134dc-dirty/report.md) | awaiting sign-off |
-| Fig. 3 | `position_error/cdf` | [2026-12-21_211156_42134dc-dirty](results/position_error/cdf/2026-12-21_211156_42134dc-dirty/report.md) | awaiting sign-off |
-| Extended: slices | `position_error/slices` | [2026-12-21_203151_42134dc-dirty](results/position_error/slices/2026-12-21_203151_42134dc-dirty/report.md) | awaiting sign-off |
-| Table VII | `efficiency/inference_timing` | [2026-12-21_211224_42134dc-dirty](results/efficiency/inference_timing/2026-12-21_211224_42134dc-dirty/report.md) | awaiting sign-off |
+| Table III (Brier, BSS, AUROC) | `detection/brier` | [2026-12-21_192803_42134dc-dirty](results/detection/brier/2026-12-21_192803_42134dc-dirty/report.md) | signed off |
+| Table III (ECE) | `detection/ece_mc_null` | [2026-12-21_192859_42134dc-dirty](results/detection/ece_mc_null/2026-12-21_192859_42134dc-dirty/report.md) | signed off |
+| Table III (C2ST) | `detection/c2st` | [2026-12-21_201336_42134dc-dirty](results/detection/c2st/2026-12-21_201336_42134dc-dirty/report.md) | signed off |
+| Table IV (joint Brier), §2b | `detection/pair_dependence` | [2026-12-21_201347_42134dc-dirty](results/detection/pair_dependence/2026-12-21_201347_42134dc-dirty/report.md) | signed off |
+| Table IV (ablations), §2a | `detection/feature_ablation` | [2026-12-21_201521_42134dc-dirty](results/detection/feature_ablation/2026-12-21_201521_42134dc-dirty/report.md) | signed off |
+| Table V (3D W1, CRPS) | `position_error/w1_crps` | [2026-12-21_203139_42134dc-dirty](results/position_error/w1_crps/2026-12-21_203139_42134dc-dirty/report.md) | signed off |
+| Table V (range) | `position_error/range_w1` | [2026-12-21_204901_42134dc-dirty](results/position_error/range_w1/2026-12-21_204901_42134dc-dirty/report.md) | signed off |
+| Table V (C2ST) | `position_error/c2st` | [2026-12-21_201643_42134dc-dirty](results/position_error/c2st/2026-12-21_201643_42134dc-dirty/report.md) | signed off |
+| Table VI | `position_error/angle_w1` | [2026-12-21_211124_42134dc-dirty](results/position_error/angle_w1/2026-12-21_211124_42134dc-dirty/report.md) | signed off |
+| Fig. 3 | `position_error/cdf` | [2026-12-21_211156_42134dc-dirty](results/position_error/cdf/2026-12-21_211156_42134dc-dirty/report.md) | signed off |
+| Extended: slices | `position_error/slices` | [2026-12-21_203151_42134dc-dirty](results/position_error/slices/2026-12-21_203151_42134dc-dirty/report.md) | signed off |
+| Table VII | `efficiency/inference_timing` | [2026-12-21_211224_42134dc-dirty](results/efficiency/inference_timing/2026-12-21_211224_42134dc-dirty/report.md) | signed off |

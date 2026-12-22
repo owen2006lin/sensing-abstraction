@@ -1,12 +1,12 @@
 # position_error / c2st : 2026-12-21_201643_42134dc-dirty
 
-**Run status:** agent_drafted
+**Run status:** reviewed
 
 | section | status | author | written | reviewed |
 |---|---|---|---|---|
 | Context | verified | claude-opus-5-5 | 2026-12-21T19:23:15 | 2026-12-21T19:24:14 |
 | Data and split | written | claude-opus-5-5 | 2026-12-21T20:21:10 | no sign-off |
-| Analysis | draft | claude-opus-5-5 | 2026-12-21T20:21:41 | – |
+| Analysis | verified | claude-opus-5-5 | 2026-12-21T20:21:41 | 2026-12-21T22:40:05 |
 
 | key | value |
 |---|---|
@@ -773,7 +773,7 @@ The previous run is `2026-12-20_191325_9ea1730-dirty`, with the same B = 99 and 
 
 - **Climatology moved by 0.0016.** Its draws are unchanged (same rng order, same training errors), so this change comes from the discriminator: its inputs now carry 1000 instead of null for the isolated rows, which changes its splits. That is about 0.3 null sd.
 - **B2 moved by 0.0006, about 0.2 null sd.** Draw and retrain noise.
-- **Ours moved by −0.0022, about 0.8 null sd,** and its p moved one step off the floor. That is within the single-column noise. Every model's draws differ from the previous run after climatology, because the retrained models consume the rng differently. So this run can't say whether the retrain improved Ours. It can say the retrain didn't make it worse.
+- **Ours moved by −0.0022, about 0.8 null sd,** and its p moved one step off the floor. That is within the single-column noise. B2's and Ours' draws differ from the previous run because both models were refit, and Ours' regime draws also change how far it advances the shared rng. So this run can't say whether the retrain improved Ours. It can say the retrain didn't make it worse.
 - **The importance shift** for B2 and Ours (neighbour separation 2nd → 8th–10th) is the one change clearly beyond noise (see Against expectation).
 
 ### Concerns and anomalies

@@ -1,12 +1,12 @@
 # efficiency / inference_timing : 2026-12-21_211224_42134dc-dirty
 
-**Run status:** agent_drafted
+**Run status:** reviewed
 
 | section | status | author | written | reviewed |
 |---|---|---|---|---|
 | Context | verified | claude-opus-5-5 | 2026-12-21T19:23:16 | 2026-12-21T19:24:15 |
 | Data and split | written | claude-opus-5-5 | 2026-12-21T21:16:50 | no sign-off |
-| Analysis | draft | claude-opus-5-5 | 2026-12-21T21:16:50 | – |
+| Analysis | verified | claude-opus-5-5 | 2026-12-21T21:16:50 | 2026-12-21T22:40:06 |
 
 | key | value |
 |---|---|
@@ -696,7 +696,7 @@ There is no previous record of this test; this is the first. The earlier timing 
 
 - **The paper's hardware statement doesn't match this machine.** `spec.json` records an Intel Core Ultra 5 225H with 8 logical cores and 12.3 GB RAM. The paper says the timings came from an Intel Core i7-8700K (six cores, twelve threads) with 8.3 GB RAM under WSL2. Either Table VII keeps its numbers and its hardware statement, and this record isn't its source. Or Table VII takes this run's numbers, and the hardware sentence must change to the Core Ultra 5 225H. The two can't be mixed.
 - **The speedup compares two machines.** The reference processor's 36.217–68.767 s per drop isn't measured here. If it was measured on the i7-8700K, a speedup computed from this run's abstraction time overstates the gain by however much faster this machine is. To keep the speedup like for like, either rerun this test on the reference processor's machine or time the reference processor here.
-- **The paper's timing predates the far+ fix.** Its numbers include the legacy far+ cost (about 0.07 s per batch on this machine). With the fixed model the error stage is cheaper on any hardware.
+- **The paper's timing very likely includes the legacy far+ cost.** Every position model before this retrain sampled far+ through the legacy rule, which costs about 0.07 s per batch on this machine. This record can't confirm which model the paper's numbers came from. With the fixed model the error stage is cheaper on any hardware.
 - **Batched, not per-drop.** As the context says, the per-drop time is an average over one batch of 4,567 drops. A simulator calling the abstraction one drop at a time would pay per-call overhead on every drop. The paper already says this.
 - **Run from a working tree with uncommitted changes,** only retrained models, manifests, record pointers and `README.md`. The code is commit `42134dc`.
 

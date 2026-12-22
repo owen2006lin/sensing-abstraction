@@ -1,12 +1,12 @@
 # position_error / cdf : 2026-12-20_233651_9ea1730-dirty
 
-**Run status:** agent_drafted
+**Run status:** reviewed
 
 | section | status | author | written | reviewed |
 |---|---|---|---|---|
 | Context | verified | claude-opus-5-5 | 2026-12-20T23:29:32 | 2026-12-20T23:35:05 |
 | Data and split | written | claude-opus-5-5 | 2026-12-20T23:37:47 | no sign-off |
-| Analysis | draft | claude-opus-5-5 | 2026-12-20T23:37:47 | – |
+| Analysis | verified | claude-opus-5-5 | 2026-12-20T23:37:47 | 2026-12-21T22:40:07 |
 
 | key | value |
 |---|---|

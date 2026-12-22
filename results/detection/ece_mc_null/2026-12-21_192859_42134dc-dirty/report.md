@@ -1,12 +1,12 @@
 # detection / ece_mc_null : 2026-12-21_192859_42134dc-dirty
 
-**Run status:** agent_drafted
+**Run status:** reviewed
 
 | section | status | author | written | reviewed |
 |---|---|---|---|---|
 | Context | verified | claude-opus-5-5 | 2026-12-21T19:23:13 | 2026-12-21T19:24:12 |
 | Data and split | written | claude-opus-5-5 | 2026-12-21T20:18:42 | no sign-off |
-| Analysis | draft | claude-opus-5-5 | 2026-12-21T20:19:45 | – |
+| Analysis | verified | claude-opus-5-5 | 2026-12-21T20:19:45 | 2026-12-21T22:40:03 |
 
 | key | value |
 |---|---|
@@ -612,7 +612,7 @@ This is a rerun after retraining every model with `scripts.train`, against the p
 - **Why the hashes changed but the numbers didn't.** The MLP and constant files are byte-identical to the previous ones. The full classifier's file has a new sha256 (`3f6b34ab…` against `42dae818…`), but both of its boosters are identical tree for tree; the new pickle only adds a `drop_features` attribute (see `data.md`).
 - **So this run measures no nondeterminism** in the retrain or the test: the same code, data and seeds gave the same models and the same scores. The fit noise the context allowed for (column order from a `set` in `load_class`) did not show up this time.
 
-Everything in Against expectation and Effect size vs significance above is therefore the same as in the previous run's signed-off analysis; I re-read each number from this run's files.
+The text of Against expectation and Effect size vs significance above is carried over from the previous run's signed-off analysis, with record references updated. Because this run's `results.json` and tables are identical to that run's, every number quoted there is also this run's number.
 
 ### Concerns and anomalies
 

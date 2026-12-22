@@ -1,12 +1,12 @@
 # position_error / cdf : 2026-12-21_211156_42134dc-dirty
 
-**Run status:** agent_drafted
+**Run status:** reviewed
 
 | section | status | author | written | reviewed |
 |---|---|---|---|---|
 | Context | verified | claude-opus-5-5 | 2026-12-21T19:23:15 | 2026-12-21T19:24:14 |
 | Data and split | written | claude-opus-5-5 | 2026-12-21T21:15:11 | no sign-off |
-| Analysis | draft | claude-opus-5-5 | 2026-12-21T21:15:11 | – |
+| Analysis | verified | claude-opus-5-5 | 2026-12-21T21:15:11 | 2026-12-21T22:40:06 |
 
 | key | value |
 |---|---|
@@ -664,7 +664,7 @@ The previous run is `2026-12-20_233651_9ea1730-dirty`, the paper's current Fig. 
 
 ### Next steps
 
-1. **Use this run's figure for Fig. 3.** No caption or text change is needed (the caption's 50 draws and 9,011 / 4,478 / 5 counts are unchanged). `results/position_error/cdf_3d_error.pdf` is the paper copy.
+1. **Use this run's figure for Fig. 3.** No caption or text change is needed; the figure's subtitle (9,011 elements, 4,478 drops, 5 scenarios, 50 draws) is unchanged. `results/position_error/cdf_3d_error.pdf` is the paper copy.
 2. **Store the percentile table in the record again** (as `tables/percentiles.csv`), so the tail gaps can be cited without recomputing them. This needs a small change to `scripts/cdf.py` and its context.
 3. **Delete or archive the two stale PDFs** next to `cdf_3d_error.pdf`, so the paper copy is unambiguous.
 
