@@ -29,9 +29,9 @@ The splits are grouped by sensing drop `(scenario_id, drop_id)`, so targets in t
 
 | | Train | Test | Source |
 |---|---|---|---|
-| Detection: targets (drops) | 40,085 (18,266) | 9,914 (4,567) | [`brier/2026-12-19_232658`](results/detection/brier/2026-12-19_232658_9ea1730-dirty/report.md) |
+| Detection: targets (drops) | 40,085 (18,266) | 9,914 (4,567) | [`brier/2026-12-21_192803`](results/detection/brier/2026-12-21_192803_42134dc-dirty/report.md) |
 | Detection test: unpaired targets / MNN pairs | | 4,146 / 2,884 (5,768 targets) | same |
-| Localization: detected targets (drops) | 36,042 (17,910) | 9,011 (4,478) | [`w1_crps/2026-12-20_192741`](results/position_error/w1_crps/2026-12-20_192741_9ea1730-dirty/report.md) |
+| Localization: detected targets (drops) | 36,042 (17,910) | 9,011 (4,478) | [`w1_crps/2026-12-21_203139`](results/position_error/w1_crps/2026-12-21_203139_42134dc-dirty/report.md) |
 
 UT = unpaired target, MNN = target in a mutual nearest-neighbour pair, All = every test target.
 
@@ -51,7 +51,7 @@ UT = unpaired target, MNN = target in a mutual nearest-neighbour pair, All = eve
 | | MNN | **0.0629** [0.0574, 0.0683] | **0.414** | **0.906** |
 | | All | **0.0452** [0.0418, 0.0487] | **0.494** | **0.934** |
 
-Source: [`detection/brier/2026-12-19_232658_9ea1730-dirty`](results/detection/brier/2026-12-19_232658_9ea1730-dirty/report.md)
+Source: [`detection/brier/2026-12-21_192803_42134dc-dirty`](results/detection/brier/2026-12-21_192803_42134dc-dirty/report.md)
 
 **Calibration and two-sample test (all targets)**
 
@@ -61,14 +61,14 @@ Source: [`detection/brier/2026-12-19_232658_9ea1730-dirty`](results/detection/br
 | MLP | 0.0071 | 0.0052 | **0.081** | 0.543 | 0.504 | 0.020 |
 | Proposed | 0.0071 | 0.0048 | 0.038 | **0.508** | 0.503 | 0.020 |
 
-Sources: ECE from [`detection/ece_mc_null/2026-12-19_232758_9ea1730-dirty`](results/detection/ece_mc_null/2026-12-19_232758_9ea1730-dirty/report.md) (15 equal-mass bins, 1,000 null simulations, p floor 0.001). C2ST from [`detection/c2st/2026-12-19_233047_9ea1730-dirty`](results/detection/c2st/2026-12-19_233047_9ea1730-dirty/report.md) (50 null replications, p floor 1/51 = 0.020; each MNN target also carries its partner's detection outcome).
+Sources: ECE from [`detection/ece_mc_null/2026-12-21_192859_42134dc-dirty`](results/detection/ece_mc_null/2026-12-21_192859_42134dc-dirty/report.md) (15 equal-mass bins, 1,000 null simulations, p floor 0.001). C2ST from [`detection/c2st/2026-12-21_201336_42134dc-dirty`](results/detection/c2st/2026-12-21_201336_42134dc-dirty/report.md) (50 null replications, p floor 1/51 = 0.020; each MNN target also carries its partner's detection outcome).
 
-All three runs reproduce the combined record [`detection/combined_extreme/2026-12-19_230828_9ea1730-dirty`](results/detection/combined_extreme/2026-12-19_230828_9ea1730-dirty/report.md) exactly.
+These runs use the models retrained by `uv run python -m scripts.train` on 2026-12-21. Every detection record (Table III, Table IV and the breakdowns below) reproduces the pre-retrain runs exactly, at full precision.
 
 **Reading the tests**
 - **All three models hit the C2ST p floor.** With about 10,000 test targets, every model can be told apart from the reference, so the AUC above 0.5 is the effect size to compare. The proposed model's excess is +0.008, against +0.043 for the MLP and +0.117 for the constant.
-- **The proposed model is only 0.0026 above its largest null AUC** ([c2st analysis](results/detection/c2st/2026-12-19_233047_9ea1730-dirty/analysis.md)).
-- **ECE by subset.** The proposed model's UT ECE is inside its null range (0.0087, p = 0.080). Its MNN ECE is not (0.0156, p = 0.001), because the pair model is overconfident ([ece analysis](results/detection/ece_mc_null/2026-12-19_232758_9ea1730-dirty/analysis.md)).
+- **The proposed model is only 0.0026 above its largest null AUC** ([c2st analysis](results/detection/c2st/2026-12-21_201336_42134dc-dirty/analysis.md)).
+- **ECE by subset.** The proposed model's UT ECE is inside its null range (0.0087, p = 0.080). Its MNN ECE is not (0.0156, p = 0.001), because the pair model is overconfident ([ece analysis](results/detection/ece_mc_null/2026-12-21_192859_42134dc-dirty/analysis.md)).
 
 ## 2. Joint detection and feature ablation (paper Table IV)
 
@@ -83,8 +83,8 @@ All three runs reproduce the combined record [`detection/combined_extreme/2026-1
 | *Constant (reference)* | 0.0641 | 0.1075 | 0.0893 | 0.573 | 0.393 [0.372, 0.413] |
 
 Sources:
-- Ablation rows: [`detection/feature_ablation/2026-12-20_000721_9ea1730-dirty`](results/detection/feature_ablation/2026-12-20_000721_9ea1730-dirty/report.md)
-- Joint Brier of Proposed, Independent MNN, MLP and Constant: [`detection/pair_dependence/2026-12-20_000538_9ea1730-dirty`](results/detection/pair_dependence/2026-12-20_000538_9ea1730-dirty/report.md)
+- Ablation rows: [`detection/feature_ablation/2026-12-21_201521_42134dc-dirty`](results/detection/feature_ablation/2026-12-21_201521_42134dc-dirty/report.md)
+- Joint Brier of Proposed, Independent MNN, MLP and Constant: [`detection/pair_dependence/2026-12-21_201347_42134dc-dirty`](results/detection/pair_dependence/2026-12-21_201347_42134dc-dirty/report.md)
 - Per-target columns of Proposed, MLP and Constant: the Table III run
 
 "Independent MNN" replaces each pair's learned joint with the product of the proposed model's own marginals. So its per-target columns equal Proposed's by construction; only the joint Brier changes.
@@ -99,14 +99,14 @@ Positive Δ Brier means the ablated model is worse.
 | No NN distance | 0.0007 [0.0001, 0.0014] | 0.0067 [0.0052, 0.0083] | 0.0268 [0.0204, 0.0329] | −0.0178 [−0.0224, −0.0135] |
 | SNR/channel only | 0.0020 [0.0009, 0.0031] | 0.0173 [0.0147, 0.0200] | 0.0746 [0.0643, 0.0857] | −0.0474 [−0.0554, −0.0391] |
 
-Source: [`detection/feature_ablation/2026-12-20_000721_9ea1730-dirty`](results/detection/feature_ablation/2026-12-20_000721_9ea1730-dirty/report.md)
+Source: [`detection/feature_ablation/2026-12-21_201521_42134dc-dirty`](results/detection/feature_ablation/2026-12-21_201521_42134dc-dirty/report.md)
 
 **What the ablation shows**
 - **NN distance matters for pairs, not for unpaired targets.** Removing it costs about 10× more on MNN targets than on UTs.
 - **SNR/channel features matter more for UTs.** Removing them costs more on UTs than on MNN targets. The AUROC CI for this ablation includes 0.
 - **A link-quality-only model is nearly enough for unpaired targets.** The SNR/channel-only model recovers 95% of the full model's UT skill (BSS 0.651 vs 0.681). On MNN pairs it falls well short (joint Brier Δ 0.0746).
 
-Details are in the [ablation analysis](results/detection/feature_ablation/2026-12-20_000721_9ea1730-dirty/analysis.md).
+Details are in the [ablation analysis](results/detection/feature_ablation/2026-12-21_201521_42134dc-dirty/analysis.md).
 
 ### 2b. Joint detection by pair separation (subgroup breakdown)
 
@@ -120,11 +120,11 @@ Quartiles of the 2,884 MNN test pairs by normalized range separation `nn_norm_ra
 | q4 (farthest) | −0.044 | −0.031 | 0.129 | 0.128 | −0.0014 [−0.0029, −0.0000] | **0.127** |
 | All | −0.071 | −0.074 | **0.215** | 0.224 | 0.0094 [0.0072, 0.0115] | 0.248 |
 
-Source: [`detection/pair_dependence/2026-12-20_000538_9ea1730-dirty`](results/detection/pair_dependence/2026-12-20_000538_9ea1730-dirty/report.md). The same run also has the breakdown by angular separation (`nn_norm_ang_sep`), which shows the same pattern.
+Source: [`detection/pair_dependence/2026-12-21_201347_42134dc-dirty`](results/detection/pair_dependence/2026-12-21_201347_42134dc-dirty/report.md). The same run also has the breakdown by angular separation (`nn_norm_ang_sep`), which shows the same pattern.
 
 **What the breakdown shows**
 - **All of the benefit of joint sampling is in the closest quarter of pairs.** That is the only quartile where detections are clearly anti-correlated, and the proposed model reproduces that correlation.
-- **Outside the closest quarter, the MLP's joint Brier is as good as the proposed model's or better.** So the proposed model's whole advantage over the MLP on MNN pairs comes from q1 ([pair dependence analysis](results/detection/pair_dependence/2026-12-20_000538_9ea1730-dirty/analysis.md)).
+- **Outside the closest quarter, the MLP's joint Brier is as good as the proposed model's or better.** So the proposed model's whole advantage over the MLP on MNN pairs comes from q1 ([pair dependence analysis](results/detection/pair_dependence/2026-12-21_201347_42134dc-dirty/analysis.md)).
 
 ---
 
@@ -134,31 +134,31 @@ Source: [`detection/pair_dependence/2026-12-20_000538_9ea1730-dirty`](results/de
 
 | Model | W1 (m) | W1 null p | CRPS (m) [95% CI] | CRPSS [95% CI] |
 |---|---|---|---|---|
-| Climatology | 0.022 | 0.619 | 0.977 [0.953, 1.004] | 0 (ref.) |
-| Quantile regressor | 0.082 | 0.024 | 0.200 [0.183, 0.217] | 0.796 [0.781, 0.809] |
-| **Proposed** | **0.017** | 0.333 | **0.142** [0.125, 0.160] | **0.854** [0.838, 0.870] |
+| Climatology | 0.020 | 0.730 | 0.983 [0.959, 1.010] | 0 (ref.) |
+| Quantile regressor | 0.081 | 0.005 | 0.198 [0.181, 0.215] | 0.799 [0.785, 0.812] |
+| **Proposed** | **0.018** | 0.265 | **0.142** [0.124, 0.160] | **0.856** [0.840, 0.871] |
 
-Source: [`position_error/w1_crps/2026-12-20_192741_9ea1730-dirty`](results/position_error/w1_crps/2026-12-20_192741_9ea1730-dirty/report.md). It uses 41 draws per target; the W1 null p floor is 0.024.
+Source: [`position_error/w1_crps/2026-12-21_203139_42134dc-dirty`](results/position_error/w1_crps/2026-12-21_203139_42134dc-dirty/report.md). It uses 199 draws per target; the W1 null p floor is 0.005.
 
 ### Range error
 
 | Model | W1 (m) | W1 null p | CRPS (m) [95% CI] | CRPSS [95% CI] |
 |---|---|---|---|---|
-| Climatology | **0.016** | 0.710 | 0.379 [0.355, 0.403] | 0 (ref.) |
-| Gaussian | 0.772 | 0.032 | 0.506 [0.483, 0.528] | −0.335 [−0.365, −0.309] |
-| **Proposed** | 0.025 | 0.032 | **0.290** [0.278, 0.303] | **0.235** [0.205, 0.265] |
+| Climatology | **0.017** | 0.550 | 0.380 [0.355, 0.403] | 0 (ref.) |
+| Gaussian | 0.772 | 0.005 | 0.506 [0.484, 0.529] | −0.334 [−0.364, −0.308] |
+| **Proposed** | 0.024 | 0.065 | **0.289** [0.277, 0.302] | **0.238** [0.207, 0.267] |
 
-Source: [`position_error/range_w1/2026-12-20_193040_9ea1730-dirty`](results/position_error/range_w1/2026-12-20_193040_9ea1730-dirty/report.md). It uses 30 draws per target; the W1 null p floor is 0.032, so the proposed model's p is at its floor. The run also breaks CRPS and W1 down by bistatic range and by neighbour separation. The range model's gain is largest at short range and close separation.
+Source: [`position_error/range_w1/2026-12-21_204901_42134dc-dirty`](results/position_error/range_w1/2026-12-21_204901_42134dc-dirty/report.md). It uses 199 draws per target; the W1 null p floor is 0.005. The proposed model's W1 p (0.065) is just above 0.05: a small marginal mismatch of 2.4 cm. The run also breaks CRPS and W1 down by bistatic range and by neighbour separation. The range model's gain is largest at short range and close separation, and close to zero at the longest ranges ([range analysis](results/position_error/range_w1/2026-12-21_204901_42134dc-dirty/analysis.md)).
 
 ### 3D position-error two-sample test
 
 | Model | C2ST AUC | AUC − null mean | C2ST p |
 |---|---|---|---|
-| Climatology | 0.869 | 0.370 | 0.01 |
-| Quantile regressor | 0.518 | 0.018 | 0.01 |
-| **Proposed** | **0.509** | **0.009** | 0.01 |
+| Climatology | 0.871 | 0.371 | 0.01 |
+| Quantile regressor | 0.518 | 0.019 | 0.01 |
+| **Proposed** | **0.507** | **0.007** | 0.02 |
 
-Source: [`position_error/c2st/2026-12-20_191325_9ea1730-dirty`](results/position_error/c2st/2026-12-20_191325_9ea1730-dirty/report.md). It uses 99 null replications, so the p floor is 0.01. All three models are at the floor. The proposed model's AUC is above all 99 null AUCs (largest 0.5066), but its excess is about half the quantile regressor's.
+Source: [`position_error/c2st/2026-12-21_201643_42134dc-dirty`](results/position_error/c2st/2026-12-21_201643_42134dc-dirty/report.md). It uses 99 null replications, so the p floor is 0.01. Climatology and the quantile regressor are at the floor. The proposed model is one step above it: one of its 99 null AUCs (0.5087) is higher than the observed 0.5073. Its excess is 38% of the quantile regressor's ([position C2ST analysis](results/position_error/c2st/2026-12-21_201643_42134dc-dirty/analysis.md)).
 
 ### Angular error (paper Table VI)
 
@@ -168,34 +168,47 @@ Source: [`position_error/c2st/2026-12-20_191325_9ea1730-dirty`](results/position
 | No slip (quantization only) | 0.0135 | 0.005 | 0.0127 | 0.005 |
 | **Proposed** | **0.0060** | 0.720 | **0.0093** | 0.015 |
 
-Source: [`position_error/angle_w1/2026-12-21_002646_9ea1730-dirty`](results/position_error/angle_w1/2026-12-21_002646_9ea1730-dirty/report.md). It uses 199 draws per target; the p floor is 0.005. Climatology is not rejected on either axis, but it is several times worse than both grid models in every geometry slice in the same run.
+Source: [`position_error/angle_w1/2026-12-21_211124_42134dc-dirty`](results/position_error/angle_w1/2026-12-21_211124_42134dc-dirty/report.md). It uses 199 draws per target; the p floor is 0.005. Climatology is not rejected on either axis, but it is several times worse than both grid models in every geometry slice in the same run. After the retrain, every table of this run is identical to the pre-retrain run's: the slip model's fit didn't change.
 
 ### CDF of 3D position error (paper Fig. 3)
 
-![3D position error CDF](results/position_error/cdf/2026-12-20_233651_9ea1730-dirty/figures/cdf_3d_error.png)
+![3D position error CDF](results/position_error/cdf/2026-12-21_211156_42134dc-dirty/figures/cdf_3d_error.png)
 
-Source: [`position_error/cdf/2026-12-20_233651_9ea1730-dirty`](results/position_error/cdf/2026-12-20_233651_9ea1730-dirty/report.md), with 50 draws per target. The analysis of this run is still a draft.
+Source: [`position_error/cdf/2026-12-21_211156_42134dc-dirty`](results/position_error/cdf/2026-12-21_211156_42134dc-dirty/report.md), with 50 draws per target. The retrained models' curves can't be told apart from the pre-retrain figure by eye.
 
 ### 3D position error by sensing condition (extended)
 
 The 9,011 test detections are cut into 8 bins on each of four features (azimuth off boresight, bistatic range, elevation, neighbour separation), 32 bins in all.
 
 - **The proposed model has the lowest CRPS in all 32 bins and the lowest W1 in 30 of them.** The quantile regressor is lower in the other two, by at most 0.012 m.
-- **Climatology's pooled W1 hides large per-bin errors.** Its per-bin W1 ranges from 0.066 to 1.46 m, against 0.022 m pooled.
-- **The proposed model's weakest bins** are the lowest-elevation bin (2.8°: W1 0.204 m, CRPS 0.342 m) and the closest-neighbour bin (W1 0.155 m, CRPS 0.615 m). Every model is worst in those two bins.
+- **Climatology's pooled W1 hides large per-bin errors.** Its per-bin W1 ranges from 0.071 to 1.46 m, against 0.020 m pooled.
+- **The proposed model's weakest bins** are the lowest-elevation bin (2.8°: W1 0.207 m, CRPS 0.344 m) and the closest-neighbour bin (W1 0.166 m, CRPS 0.612 m). Every model is worst in those two bins.
 
-Source: [`position_error/slices/2026-12-20_192745_9ea1730-dirty`](results/position_error/slices/2026-12-20_192745_9ea1730-dirty/report.md)
+Source: [`position_error/slices/2026-12-21_203151_42134dc-dirty`](results/position_error/slices/2026-12-21_203151_42134dc-dirty/report.md)
 
 ---
 
 ## 4. Computational efficiency (paper Table VII)
 
-The timing benchmark is not yet stored as a test record, so its numbers are not reproduced here.
+| Processing stage | Runtime (s) |
+|---|---|
+| *Abstraction: batch of 4,567 drops* | |
+| Feature extraction | 0.038–0.041 |
+| Detection | 0.053–0.054 |
+| Estimation-error generation | 0.242–0.249 |
+| Total | 0.336–0.340 |
+| Per drop (batch average) | (7.35–7.45) × 10⁻⁵ |
+| Model loading (one-off, excluded) | 0.020–0.026 |
+
+Source: [`efficiency/inference_timing/2026-12-21_211224_42134dc-dirty`](results/efficiency/inference_timing/2026-12-21_211224_42134dc-dirty/report.md). Ranges are across 3 separate processes, each with 1 warmup and 10 timed runs. The input is target geometry and multipath components (9,914 targets, 25,360 components); channel generation is not timed. Error generation is 72–73% of the total.
+
+- **Hardware:** Intel Core Ultra 5 225H, 8 logical cores, 12.3 GB RAM, under WSL2 (`spec.json`). Table VII reports this machine; earlier drafts of the paper stated an Intel Core i7-8700K with 8.3 GB.
+- **Speedup:** the reference sensing processor's runtime (36.217–68.767 s per drop in the paper) is not measured in this repository, nor on this machine. Against it, this run's per-drop time gives 4.9 × 10⁵ to 9.4 × 10⁵ ([timing analysis](results/efficiency/inference_timing/2026-12-21_211224_42134dc-dirty/analysis.md)).
 
 ## Model details
 
 - **Hyperparameters:** each run's `spec.json` records the class, hyperparameters, fitted settings, file path and sha256 of every model it used.
-- **Model files:** detection uses `models/extreme/full_classifier.joblib`; localization uses `models/position_model.joblib`.
+- **Model files:** detection uses `models/extreme/full_classifier.joblib`; localization uses `models/position_model.joblib`. The baselines are in `src/evaluation/baselines/models/`. All paths are in [src/model_paths.py](src/model_paths.py), and `uv run python -m scripts.train` rebuilds every one of them, writing a `train_manifest.json` next to each (commit, environment, split and feature-file sha256).
 - **Range-error regime boundaries:** `label_regime` in [src/components/range/distributions.py](src/components/range/distributions.py).
 - **Nearest-neighbour encoding:** unpaired targets get "infinitely far" neighbour features, as described in [src/feature_building/nn.py](src/feature_building/nn.py).
 
@@ -204,30 +217,34 @@ The timing benchmark is not yet stored as a test record, so its numbers are not 
 From the repo root:
 
 ```
+uv run python -m scripts.train                                # retrain every model (detection, position, baselines, ablations)
 uv run python -m scripts.detection_testing                    # Table III: brier, ece_mc_null, c2st
 uv run python -m scripts.detection_testing --tests pairs      # joint Brier and the separation breakdown
 uv run python -m scripts.detection_testing --tests ablation   # feature ablation
-uv run python -m scripts.position_testing                     # 3D position: w1_crps, slices, c2st
+uv run python -m scripts.position_testing --n-null 99        # 3D position: w1_crps, slices, c2st (199 draws)
 uv run python -m src.evaluation.range_tests                   # range error
 uv run python -m src.evaluation.angle_tests                   # angular error
 uv run python -m scripts.cdf                                  # Fig. 3
+uv run python -m scripts.inference                            # Table VII (run on an idle machine)
 ```
 
 Each run writes a new record folder. Earlier runs are never overwritten.
 
 ## Run index
 
+All runs below use the models retrained on 2026-12-21 (commit `42134dc`). Their analyses are drafted and waiting for the author's sign-off.
+
 | Paper item | Test | Run | Analysis |
 |---|---|---|---|
-| Table III (Brier, BSS, AUROC) | `detection/brier` | [2026-12-19_232658_9ea1730-dirty](results/detection/brier/2026-12-19_232658_9ea1730-dirty/report.md) | signed off |
-| Table III (ECE) | `detection/ece_mc_null` | [2026-12-19_232758_9ea1730-dirty](results/detection/ece_mc_null/2026-12-19_232758_9ea1730-dirty/report.md) | signed off |
-| Table III (C2ST) | `detection/c2st` | [2026-12-19_233047_9ea1730-dirty](results/detection/c2st/2026-12-19_233047_9ea1730-dirty/report.md) | signed off |
-| Table IV (joint Brier), §2b | `detection/pair_dependence` | [2026-12-20_000538_9ea1730-dirty](results/detection/pair_dependence/2026-12-20_000538_9ea1730-dirty/report.md) | signed off |
-| Table IV (ablations), §2a | `detection/feature_ablation` | [2026-12-20_000721_9ea1730-dirty](results/detection/feature_ablation/2026-12-20_000721_9ea1730-dirty/report.md) | signed off |
-| Table V (3D W1, CRPS) | `position_error/w1_crps` | [2026-12-20_192741_9ea1730-dirty](results/position_error/w1_crps/2026-12-20_192741_9ea1730-dirty/report.md) | signed off |
-| Table V (range) | `position_error/range_w1` | [2026-12-20_193040_9ea1730-dirty](results/position_error/range_w1/2026-12-20_193040_9ea1730-dirty/report.md) | signed off |
-| Table V (C2ST) | `position_error/c2st` | [2026-12-20_191325_9ea1730-dirty](results/position_error/c2st/2026-12-20_191325_9ea1730-dirty/report.md) | signed off |
-| Table VI | `position_error/angle_w1` | [2026-12-21_002646_9ea1730-dirty](results/position_error/angle_w1/2026-12-21_002646_9ea1730-dirty/report.md) | signed off |
-| Fig. 3 | `position_error/cdf` | [2026-12-20_233651_9ea1730-dirty](results/position_error/cdf/2026-12-20_233651_9ea1730-dirty/report.md) | draft |
-| Extended: slices | `position_error/slices` | [2026-12-20_192745_9ea1730-dirty](results/position_error/slices/2026-12-20_192745_9ea1730-dirty/report.md) | signed off |
-| Table VII | none | not recorded | |
+| Table III (Brier, BSS, AUROC) | `detection/brier` | [2026-12-21_192803_42134dc-dirty](results/detection/brier/2026-12-21_192803_42134dc-dirty/report.md) | awaiting sign-off |
+| Table III (ECE) | `detection/ece_mc_null` | [2026-12-21_192859_42134dc-dirty](results/detection/ece_mc_null/2026-12-21_192859_42134dc-dirty/report.md) | awaiting sign-off |
+| Table III (C2ST) | `detection/c2st` | [2026-12-21_201336_42134dc-dirty](results/detection/c2st/2026-12-21_201336_42134dc-dirty/report.md) | awaiting sign-off |
+| Table IV (joint Brier), §2b | `detection/pair_dependence` | [2026-12-21_201347_42134dc-dirty](results/detection/pair_dependence/2026-12-21_201347_42134dc-dirty/report.md) | awaiting sign-off |
+| Table IV (ablations), §2a | `detection/feature_ablation` | [2026-12-21_201521_42134dc-dirty](results/detection/feature_ablation/2026-12-21_201521_42134dc-dirty/report.md) | awaiting sign-off |
+| Table V (3D W1, CRPS) | `position_error/w1_crps` | [2026-12-21_203139_42134dc-dirty](results/position_error/w1_crps/2026-12-21_203139_42134dc-dirty/report.md) | awaiting sign-off |
+| Table V (range) | `position_error/range_w1` | [2026-12-21_204901_42134dc-dirty](results/position_error/range_w1/2026-12-21_204901_42134dc-dirty/report.md) | awaiting sign-off |
+| Table V (C2ST) | `position_error/c2st` | [2026-12-21_201643_42134dc-dirty](results/position_error/c2st/2026-12-21_201643_42134dc-dirty/report.md) | awaiting sign-off |
+| Table VI | `position_error/angle_w1` | [2026-12-21_211124_42134dc-dirty](results/position_error/angle_w1/2026-12-21_211124_42134dc-dirty/report.md) | awaiting sign-off |
+| Fig. 3 | `position_error/cdf` | [2026-12-21_211156_42134dc-dirty](results/position_error/cdf/2026-12-21_211156_42134dc-dirty/report.md) | awaiting sign-off |
+| Extended: slices | `position_error/slices` | [2026-12-21_203151_42134dc-dirty](results/position_error/slices/2026-12-21_203151_42134dc-dirty/report.md) | awaiting sign-off |
+| Table VII | `efficiency/inference_timing` | [2026-12-21_211224_42134dc-dirty](results/efficiency/inference_timing/2026-12-21_211224_42134dc-dirty/report.md) | awaiting sign-off |

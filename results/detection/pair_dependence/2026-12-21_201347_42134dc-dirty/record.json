@@ -1,0 +1,10 @@
+{
+  "suite": "detection",
+  "test": "pair_dependence",
+  "run_id": "2026-12-21_201347_42134dc-dirty",
+  "started": "2026-12-21T20:13:47",
+  "created": "2026-12-21T20:13:47",
+  "previous_run": "2026-12-20_000538_9ea1730-dirty",
+  "rerun_of": null,
+  "fingerprint": "e9239ea2443e9725c71ec13a5743c7265343aa6a9036b569ef407d014a83ec7b"
+}

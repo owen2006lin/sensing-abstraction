@@ -1,0 +1,408 @@
+{
+  "settings": {
+    "n_draws": 199,
+    "draw_seed": 42,
+    "draw_order": [
+      "climatology",
+      "no slip",
+      "angle model"
+    ],
+    "n_boot": 1000,
+    "bootstrap_seed": 42,
+    "alpha": 0.05,
+    "bootstrap_groups": "(scenario_id, drop_id)",
+    "ci": "percentile",
+    "null_p": "one sided (draw score >= real score)",
+    "null_p_floor": 0.005,
+    "axes": {
+      "az": "rx_azimuth_error_deg",
+      "el": "rx_elevation_error_deg"
+    },
+    "slice_features": [
+      "az_off_boresight",
+      "rx_elevation_deg",
+      "nn_norm_range_sep"
+    ],
+    "n_slice_bins": 8
+  },
+  "data": {
+    "train": {
+      "rows": 36042,
+      "n_scenarios": 5,
+      "n_drops": 17910,
+      "targets_per_drop": {
+        "1": 9248,
+        "2": 3076,
+        "3": 2683,
+        "4": 1922,
+        "5": 981
+      },
+      "role": "climatology resamples these errors",
+      "n_slip_u": 529,
+      "n_slip_v": 461,
+      "n_slip_any": 949
+    },
+    "test": {
+      "rows": 9011,
+      "n_scenarios": 5,
+      "n_drops": 4478,
+      "targets_per_drop": {
+        "1": 2295,
+        "2": 792,
+        "3": 679,
+        "4": 465,
+        "5": 247
+      },
+      "role": "every W1 is computed on these rows",
+      "n_slip_u": 150,
+      "n_slip_v": 123,
+      "n_slip_any": 261
+    }
+  },
+  "models": {
+    "angle model": {
+      "class": "src.components.angular.quantization.AngleModel",
+      "settings": {
+        "ngrid": 32.0
+      },
+      "parts": {
+        "slip_model": {
+          "class": "src.components.angular.slip.SlipModel",
+          "settings": {
+            "model": {
+              "class": "sklearn.linear_model._logistic.LogisticRegression",
+              "params": {
+                "C": 10,
+                "class_weight": null,
+                "dual": false,
+                "fit_intercept": true,
+                "intercept_scaling": 1,
+                "l1_ratio": 0.0,
+                "max_iter": 1000,
+                "n_jobs": null,
+                "penalty": "deprecated",
+                "random_state": null,
+                "solver": "lbfgs",
+                "tol": 0.0001,
+                "verbose": 0,
+                "warm_start": false
+              },
+              "fitted": {
+                "coef_": [
+                  [
+                    -1.222995839506298,
+                    2.449992456219267,
+                    -0.08677202528796167
+                  ]
+                ],
+                "intercept_": [
+                  -16.987952577592456
+                ],
+                "classes_": [
+                  false,
+                  true
+                ],
+                "n_features_in_": 3
+              }
+            },
+            "ngrid": 32.0,
+            "edge_min": 0.001,
+            "close_scale": 5.0,
+            "p_towards_edge": 0.935
+          },
+          "parts": {
+            "mag_model": {
+              "class": "src.components.angular.slip.SlipMagModel",
+              "settings": {
+                "features": [
+                  "log_R",
+                  "rss_max"
+                ],
+                "values": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "model": {
+                  "class": "sklearn.pipeline.Pipeline",
+                  "steps": {
+                    "standardscaler": {
+                      "class": "sklearn.preprocessing._data.StandardScaler",
+                      "params": {
+                        "copy": true,
+                        "with_mean": true,
+                        "with_std": true
+                      },
+                      "fitted": {
+                        "n_features_in_": 2
+                      }
+                    },
+                    "logisticregression": {
+                      "class": "sklearn.linear_model._logistic.LogisticRegression",
+                      "params": {
+                        "C": 1.0,
+                        "class_weight": null,
+                        "dual": false,
+                        "fit_intercept": true,
+                        "intercept_scaling": 1,
+                        "l1_ratio": 0.0,
+                        "max_iter": 1000,
+                        "n_jobs": null,
+                        "penalty": "deprecated",
+                        "random_state": null,
+                        "solver": "lbfgs",
+                        "tol": 0.0001,
+                        "verbose": 0,
+                        "warm_start": false
+                      },
+                      "fitted": {
+                        "coef_": [
+                          [
+                            0.36190287206884036,
+                            -0.5300357026542272
+                          ],
+                          [
+                            0.11545386666438966,
+                            -0.008755801588378225
+                          ],
+                          [
+                            0.056960864118958,
+                            0.22495880489891873
+                          ],
+                          [
+                            -0.5343176028521867,
+                            0.31383269934368946
+                          ]
+                        ],
+                        "intercept_": [
+                          3.733273896670222,
+                          0.38541701977239257,
+                          -1.252696511310934,
+                          -2.865994405131566
+                        ],
+                        "classes_": [
+                          1,
+                          2,
+                          3,
+                          4
+                        ],
+                        "n_features_in_": 2
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "path": "models/position_model.joblib",
+      "sha256": "9ab734efd311a464efafc9f4ed36f1cb90b50741551d009ab8c49800dc898490",
+      "modified": "2026-12-21T19:25:20",
+      "role": "FullPositionModel.angle_model: grid quantization plus sampled slips"
+    },
+    "no slip": {
+      "class": "src.components.angular.quantization.AngleModel",
+      "settings": {
+        "ngrid": 32.0
+      },
+      "parts": {
+        "slip_model": {
+          "class": "src.components.angular.slip.SlipModel",
+          "settings": {
+            "model": {
+              "class": "sklearn.linear_model._logistic.LogisticRegression",
+              "params": {
+                "C": 10,
+                "class_weight": null,
+                "dual": false,
+                "fit_intercept": true,
+                "intercept_scaling": 1,
+                "l1_ratio": 0.0,
+                "max_iter": 1000,
+                "n_jobs": null,
+                "penalty": "deprecated",
+                "random_state": null,
+                "solver": "lbfgs",
+                "tol": 0.0001,
+                "verbose": 0,
+                "warm_start": false
+              },
+              "fitted": {
+                "coef_": [
+                  [
+                    -1.222995839506298,
+                    2.449992456219267,
+                    -0.08677202528796167
+                  ]
+                ],
+                "intercept_": [
+                  -16.987952577592456
+                ],
+                "classes_": [
+                  false,
+                  true
+                ],
+                "n_features_in_": 3
+              }
+            },
+            "ngrid": 32.0,
+            "edge_min": 0.001,
+            "close_scale": 5.0,
+            "p_towards_edge": 0.935
+          },
+          "parts": {
+            "mag_model": {
+              "class": "src.components.angular.slip.SlipMagModel",
+              "settings": {
+                "features": [
+                  "log_R",
+                  "rss_max"
+                ],
+                "values": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "model": {
+                  "class": "sklearn.pipeline.Pipeline",
+                  "steps": {
+                    "standardscaler": {
+                      "class": "sklearn.preprocessing._data.StandardScaler",
+                      "params": {
+                        "copy": true,
+                        "with_mean": true,
+                        "with_std": true
+                      },
+                      "fitted": {
+                        "n_features_in_": 2
+                      }
+                    },
+                    "logisticregression": {
+                      "class": "sklearn.linear_model._logistic.LogisticRegression",
+                      "params": {
+                        "C": 1.0,
+                        "class_weight": null,
+                        "dual": false,
+                        "fit_intercept": true,
+                        "intercept_scaling": 1,
+                        "l1_ratio": 0.0,
+                        "max_iter": 1000,
+                        "n_jobs": null,
+                        "penalty": "deprecated",
+                        "random_state": null,
+                        "solver": "lbfgs",
+                        "tol": 0.0001,
+                        "verbose": 0,
+                        "warm_start": false
+                      },
+                      "fitted": {
+                        "coef_": [
+                          [
+                            0.36190287206884036,
+                            -0.5300357026542272
+                          ],
+                          [
+                            0.11545386666438966,
+                            -0.008755801588378225
+                          ],
+                          [
+                            0.056960864118958,
+                            0.22495880489891873
+                          ],
+                          [
+                            -0.5343176028521867,
+                            0.31383269934368946
+                          ]
+                        ],
+                        "intercept_": [
+                          3.733273896670222,
+                          0.38541701977239257,
+                          -1.252696511310934,
+                          -2.865994405131566
+                        ],
+                        "classes_": [
+                          1,
+                          2,
+                          3,
+                          4
+                        ],
+                        "n_features_in_": 2
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "path": "models/position_model.joblib",
+      "sha256": "9ab734efd311a464efafc9f4ed36f1cb90b50741551d009ab8c49800dc898490",
+      "modified": "2026-12-21T19:25:20",
+      "role": "the same AngleModel with p_u = p_v = 0"
+    },
+    "climatology": {
+      "role": "training side errors resampled with replacement per axis, no features"
+    }
+  },
+  "extra": {
+    "feature_file": {
+      "path": "data/feature_cache_extreme/pos_features.csv",
+      "sha256": "875c159485473d1680eacd20e956a44be1d2f3bc409fd5e05e1c8df126c24176"
+    },
+    "split": {
+      "method": "GroupShuffleSplit by (scenario_id, drop_id) via group_split",
+      "test_size": 0.2,
+      "random_state": 42
+    }
+  },
+  "environment": {
+    "timestamp": "2026-12-21T21:11:24",
+    "python": "3.12.3",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "numpy": "2.5.2",
+      "polars": "1.44.1",
+      "scikit-learn": "1.9.0",
+      "lightgbm": "4.7.0.99",
+      "plotly": "7.0.0",
+      "kaleido": "1.5.2",
+      "scipy": "1.18.1",
+      "shap": "0.52.0"
+    },
+    "git": {
+      "commit": "42134dc326190bc7283a33cbc7e658e790ad4bb8",
+      "short": "42134dc",
+      "branch": "retrain-extreme",
+      "dirty": true,
+      "changed_files": [
+        "README.md",
+        "models/extreme/full_classifier.joblib",
+        "models/extreme/no_nn_distance/full_classifier.joblib",
+        "models/extreme/no_nn_distance/train_manifest.json",
+        "models/extreme/no_snr_channel/full_classifier.joblib",
+        "models/extreme/no_snr_channel/train_manifest.json",
+        "models/extreme/snr_channel_only/full_classifier.joblib",
+        "models/extreme/snr_channel_only/train_manifest.json",
+        "models/extreme/train_manifest.json",
+        "models/position_model.joblib",
+        "models/train_manifest.json",
+        "results/detection/brier/LATEST",
+        "results/detection/c2st/LATEST",
+        "results/detection/ece_mc_null/LATEST",
+        "results/detection/feature_ablation/LATEST",
+        "results/detection/pair_dependence/LATEST",
+        "results/position_error/c2st/LATEST",
+        "results/position_error/range_w1/LATEST",
+        "results/position_error/slices/LATEST",
+        "results/position_error/w1_crps/LATEST",
+        "src/evaluation/baselines/models/quantile.joblib"
+      ],
+      "changed_sha256": "fe16cada24ececfed6ed6fb40b2fbfff0de4f774811f6e35027bd7cc2635eb09",
+      "n_untracked": 11
+    }
+  }
+}

@@ -1,15 +1,15 @@
 {
-  "trained": "2026-12-19T20:34:08",
+  "trained": "2026-12-21T19:26:15",
   "git": {
-    "commit": "fcdcbacfad1eed74a2c62e10d07461819e51afcb",
-    "short": "fcdcbac",
-    "branch": "main",
-    "dirty": false,
-    "changed_sha256": "",
+    "commit": "42134dc326190bc7283a33cbc7e658e790ad4bb8",
+    "short": "42134dc",
+    "branch": "retrain-extreme",
+    "dirty": true,
+    "changed_sha256": "03982b581718e8b76e786127f9f972175ab17065231d80fdad527056d2bd39f4",
     "n_untracked": 0
   },
   "environment": {
-    "timestamp": "2026-12-19T20:34:08",
+    "timestamp": "2026-12-21T19:26:15",
     "python": "3.12.3",
     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
     "packages": {
@@ -23,12 +23,20 @@
       "shap": "0.52.0"
     },
     "git": {
-      "commit": "fcdcbacfad1eed74a2c62e10d07461819e51afcb",
-      "short": "fcdcbac",
-      "branch": "main",
-      "dirty": false,
-      "changed_files": [],
-      "changed_sha256": "",
+      "commit": "42134dc326190bc7283a33cbc7e658e790ad4bb8",
+      "short": "42134dc",
+      "branch": "retrain-extreme",
+      "dirty": true,
+      "changed_files": [
+        "models/extreme/full_classifier.joblib",
+        "models/extreme/no_nn_distance/full_classifier.joblib",
+        "models/extreme/no_snr_channel/full_classifier.joblib",
+        "models/extreme/snr_channel_only/full_classifier.joblib",
+        "models/extreme/train_manifest.json",
+        "models/position_model.joblib",
+        "src/evaluation/baselines/models/quantile.joblib"
+      ],
+      "changed_sha256": "03982b581718e8b76e786127f9f972175ab17065231d80fdad527056d2bd39f4",
       "n_untracked": 0
     }
   },
@@ -264,8 +272,8 @@
     },
     "position": {
       "data": {
-        "file": "data/feature_cache/pos_features.csv",
-        "sha256": "0d44443503fc7f0cc3e1ea511211457b8cbe37381b107628d112b5176b006cfb",
+        "file": "data/feature_cache_extreme/pos_features.csv",
+        "sha256": "875c159485473d1680eacd20e956a44be1d2f3bc409fd5e05e1c8df126c24176",
         "features": [
           "bistatic_range_m",
           "abs_bistatic_doppler_hz",
@@ -412,19 +420,19 @@
                 },
                 "fitted": {
                   "best_iteration": [
-                    100,
-                    92,
-                    98,
-                    99,
-                    118
+                    111,
+                    96,
+                    91,
+                    75,
+                    108
                   ],
                   "bias": [
                     0.0,
-                    0.049711536869046904,
-                    0.06586102748428427,
-                    0.028287388808380214,
-                    0.4717936840023404,
-                    0.10809125455289406
+                    0.04337468911080096,
+                    0.05777030828781346,
+                    0.016989157124702888,
+                    0.4829339818359988,
+                    0.10874933672248288
                   ]
                 }
               },
@@ -469,7 +477,7 @@
                     "far-",
                     "near"
                   ],
-                  "sampling": "empirical resampling per region + jitter (src/components/range/jitter.py), far+ resampled within nn_norm_range_sep quintiles"
+                  "sampling": "empirical resampling per region + jitter (src/components/range/jitter.py), far+ resampled within nn_norm_range_sep quintiles, null separation set to the far+ pool's max"
                 },
                 "fitted": {
                   "rows_per_region": {
@@ -478,7 +486,14 @@
                     "far+": 673,
                     "far-": 19,
                     "near": 119
-                  }
+                  },
+                  "far_plus_fill": 1000.0,
+                  "far_plus_breaks": [
+                    0.259283055972098,
+                    1.64668596279781,
+                    25.7644236355685,
+                    78.3915591653607
+                  ]
                 }
               }
             }
@@ -623,10 +638,10 @@
           }
         },
         "path": "models/position_model.joblib",
-        "sha256": "b732d71b22d5279efc133ec6e10059a9892677cd709a3c21e669cbc2b1922415",
-        "modified": "2026-12-19T20:34:18"
+        "sha256": "9ab734efd311a464efafc9f4ed36f1cb90b50741551d009ab8c49800dc898490",
+        "modified": "2026-12-21T19:25:20"
       },
-      "fit_seconds": 4.1
+      "fit_seconds": 3.4
     }
   }
 }

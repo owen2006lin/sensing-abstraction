@@ -1,0 +1,206 @@
+{
+  "trained": "2026-12-21T19:26:15",
+  "git": {
+    "commit": "42134dc326190bc7283a33cbc7e658e790ad4bb8",
+    "short": "42134dc",
+    "branch": "retrain-extreme",
+    "dirty": true,
+    "changed_sha256": "b5f28f4f2885f92fdbda45cad19175d3bec1f2635e7c28b5da0c67d94859d727",
+    "n_untracked": 1
+  },
+  "environment": {
+    "timestamp": "2026-12-21T19:26:15",
+    "python": "3.12.3",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "numpy": "2.5.2",
+      "polars": "1.44.1",
+      "scikit-learn": "1.9.0",
+      "lightgbm": "4.7.0.99",
+      "plotly": "7.0.0",
+      "kaleido": "1.5.2",
+      "scipy": "1.18.1",
+      "shap": "0.52.0"
+    },
+    "git": {
+      "commit": "42134dc326190bc7283a33cbc7e658e790ad4bb8",
+      "short": "42134dc",
+      "branch": "retrain-extreme",
+      "dirty": true,
+      "changed_files": [
+        "models/extreme/full_classifier.joblib",
+        "models/extreme/no_nn_distance/full_classifier.joblib",
+        "models/extreme/no_snr_channel/full_classifier.joblib",
+        "models/extreme/snr_channel_only/full_classifier.joblib",
+        "models/extreme/train_manifest.json",
+        "models/position_model.joblib",
+        "models/train_manifest.json",
+        "src/evaluation/baselines/models/quantile.joblib"
+      ],
+      "changed_sha256": "b5f28f4f2885f92fdbda45cad19175d3bec1f2635e7c28b5da0c67d94859d727",
+      "n_untracked": 1
+    }
+  },
+  "split": {
+    "method": "group_split by (scenario_id, drop_id), applied twice: train / test, then fit / early stopping",
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "features_rebuilt": false,
+  "models": {
+    "quantile": {
+      "data": {
+        "file": "data/feature_cache_extreme/pos_features.csv",
+        "sha256": "875c159485473d1680eacd20e956a44be1d2f3bc409fd5e05e1c8df126c24176",
+        "splits": {
+          "fit": {
+            "rows": 28866,
+            "n_scenarios": 5,
+            "n_drops": 14328,
+            "targets_per_drop": {
+              "1": 7407,
+              "2": 2439,
+              "3": 2131,
+              "4": 1567,
+              "5": 784
+            }
+          },
+          "early_stopping": {
+            "rows": 7176,
+            "n_scenarios": 5,
+            "n_drops": 3582,
+            "targets_per_drop": {
+              "1": 1841,
+              "2": 637,
+              "3": 552,
+              "4": 355,
+              "5": 197
+            }
+          },
+          "test (held out, unused)": {
+            "rows": 9011,
+            "n_scenarios": 5,
+            "n_drops": 4478,
+            "targets_per_drop": {
+              "1": 2295,
+              "2": 792,
+              "3": 679,
+              "4": 465,
+              "5": 247
+            }
+          }
+        }
+      },
+      "role": "B2: one quantile GBM per level on log 3D error, early stopping on the early stopping part",
+      "model": {
+        "class": "src.evaluation.baselines.position_classes.QuantileErrorModel",
+        "params": {
+          "objective": "quantile",
+          "metric": "quantile",
+          "learning_rate": 0.05,
+          "num_leaves": 31,
+          "min_data_in_leaf": 100,
+          "feature_fraction": 0.8,
+          "bagging_fraction": 0.8,
+          "bagging_freq": 1,
+          "lambda_l2": 1.0,
+          "verbosity": -1,
+          "seed": 42,
+          "device": "cpu",
+          "num_threads": 6
+        },
+        "settings": {
+          "taus": [
+            0.005,
+            0.01,
+            0.025,
+            0.05,
+            0.1,
+            0.15,
+            0.2,
+            0.25,
+            0.3,
+            0.35,
+            0.4,
+            0.45,
+            0.5,
+            0.55,
+            0.6,
+            0.65,
+            0.7,
+            0.75,
+            0.8,
+            0.85,
+            0.9,
+            0.95,
+            0.975,
+            0.99,
+            0.995
+          ],
+          "num_boost_round": 1000,
+          "early_stopping": 50,
+          "features": [
+            "bistatic_range_m",
+            "abs_bistatic_doppler_hz",
+            "log_R",
+            "rx_elevation_deg",
+            "rx_azimuth_deg",
+            "az_off_boresight",
+            "frac_u",
+            "frac_v",
+            "abs_frac_u",
+            "abs_frac_v",
+            "u_true",
+            "v_true",
+            "n_mpc",
+            "rss_max",
+            "rss_total_db",
+            "k_factor_db",
+            "dom_excess_delay",
+            "rms_delay_spread",
+            "aoa_spread_w",
+            "zoa_spread_w",
+            "first_rss_minus_dom",
+            "n_targets",
+            "nn_norm_range_sep",
+            "nn_norm_ang_sep"
+          ],
+          "target": "log(position_error_3d_m)"
+        },
+        "fitted": {
+          "best_iteration": [
+            995,
+            998,
+            1000,
+            1000,
+            1000,
+            1000,
+            999,
+            1000,
+            1000,
+            1000,
+            1000,
+            1000,
+            1000,
+            1000,
+            1000,
+            1000,
+            1000,
+            1000,
+            998,
+            999,
+            1000,
+            998,
+            999,
+            1000,
+            540
+          ]
+        },
+        "path": "src/evaluation/baselines/models/quantile.joblib",
+        "sha256": "ecf8e8ac3126ef25c88461496dedb8006aa3ad89f712fe6324770bb212812f4b",
+        "modified": "2026-12-21T19:25:55"
+      },
+      "fit_seconds": 31.5
+    }
+  }
+}

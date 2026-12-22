@@ -1,0 +1,95 @@
+{
+  "scalars": [],
+  "notes": [
+    "bistatic_range_m: lowest w1 per bin (8 bins): position model 8.",
+    "bistatic_range_m: lowest crps per bin (8 bins): position model 8.",
+    "rx_elevation_deg: lowest w1 per bin (8 bins): position model 7, direct (B2) 1.",
+    "rx_elevation_deg: lowest crps per bin (8 bins): position model 8.",
+    "az_off_boresight: lowest w1 per bin (8 bins): position model 8.",
+    "az_off_boresight: lowest crps per bin (8 bins): position model 8.",
+    "nn_norm_range_sep: 1927 test rows with a null value are dropped before binning.",
+    "nn_norm_range_sep: lowest w1 per bin (8 bins): position model 7, direct (B2) 1.",
+    "nn_norm_range_sep: lowest crps per bin (8 bins): position model 8.",
+    "Run from a working tree with uncommitted changes (spec.json environment.git lists the changed files)."
+  ],
+  "tables": {
+    "slices_bistatic_range_m": {
+      "path": "tables/slices_bistatic_range_m.csv",
+      "rows": 24,
+      "columns": [
+        "model",
+        "f_mid",
+        "n",
+        "w1",
+        "crps"
+      ]
+    },
+    "slices_rx_elevation_deg": {
+      "path": "tables/slices_rx_elevation_deg.csv",
+      "rows": 24,
+      "columns": [
+        "model",
+        "f_mid",
+        "n",
+        "w1",
+        "crps"
+      ]
+    },
+    "slices_az_off_boresight": {
+      "path": "tables/slices_az_off_boresight.csv",
+      "rows": 24,
+      "columns": [
+        "model",
+        "f_mid",
+        "n",
+        "w1",
+        "crps"
+      ]
+    },
+    "slices_nn_norm_range_sep": {
+      "path": "tables/slices_nn_norm_range_sep.csv",
+      "rows": 24,
+      "columns": [
+        "model",
+        "f_mid",
+        "n",
+        "w1",
+        "crps"
+      ]
+    }
+  },
+  "figures": {
+    "slices_bistatic_range_m_w1": {
+      "path": "figures/slices_bistatic_range_m_w1.png",
+      "caption": "3D error W1 / CRPS per model in 8 equal count bins of bistatic_range_m, no CI"
+    },
+    "slices_bistatic_range_m_crps": {
+      "path": "figures/slices_bistatic_range_m_crps.png",
+      "caption": "3D error W1 / CRPS per model in 8 equal count bins of bistatic_range_m, no CI"
+    },
+    "slices_rx_elevation_deg_w1": {
+      "path": "figures/slices_rx_elevation_deg_w1.png",
+      "caption": "3D error W1 / CRPS per model in 8 equal count bins of rx_elevation_deg, no CI"
+    },
+    "slices_rx_elevation_deg_crps": {
+      "path": "figures/slices_rx_elevation_deg_crps.png",
+      "caption": "3D error W1 / CRPS per model in 8 equal count bins of rx_elevation_deg, no CI"
+    },
+    "slices_az_off_boresight_w1": {
+      "path": "figures/slices_az_off_boresight_w1.png",
+      "caption": "3D error W1 / CRPS per model in 8 equal count bins of az_off_boresight, no CI"
+    },
+    "slices_az_off_boresight_crps": {
+      "path": "figures/slices_az_off_boresight_crps.png",
+      "caption": "3D error W1 / CRPS per model in 8 equal count bins of az_off_boresight, no CI"
+    },
+    "slices_nn_norm_range_sep_w1": {
+      "path": "figures/slices_nn_norm_range_sep_w1.png",
+      "caption": "3D error W1 / CRPS per model in 8 equal count bins of nn_norm_range_sep, no CI"
+    },
+    "slices_nn_norm_range_sep_crps": {
+      "path": "figures/slices_nn_norm_range_sep_crps.png",
+      "caption": "3D error W1 / CRPS per model in 8 equal count bins of nn_norm_range_sep, no CI"
+    }
+  }
+}

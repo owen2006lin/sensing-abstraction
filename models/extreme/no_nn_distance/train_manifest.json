@@ -1,15 +1,15 @@
 {
-  "trained": "2026-12-19T23:51:17",
+  "trained": "2026-12-21T19:26:16",
   "git": {
-    "commit": "9ea1730a21c38daf337711a19bb402680659fd1c",
-    "short": "9ea1730",
-    "branch": "main",
+    "commit": "42134dc326190bc7283a33cbc7e658e790ad4bb8",
+    "short": "42134dc",
+    "branch": "retrain-extreme",
     "dirty": true,
-    "changed_sha256": "8daf34a0de82211d571a0487b37fcf5885f3575001c9b25a1cc0956a320bbc11",
-    "n_untracked": 7
+    "changed_sha256": "f312aa136870c9ee5dc48d45b5bc648f9d65f1ff8083a1a2f8895eefb1c15635",
+    "n_untracked": 2
   },
   "environment": {
-    "timestamp": "2026-12-19T23:51:17",
+    "timestamp": "2026-12-21T19:26:16",
     "python": "3.12.3",
     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
     "packages": {
@@ -23,31 +23,23 @@
       "shap": "0.52.0"
     },
     "git": {
-      "commit": "9ea1730a21c38daf337711a19bb402680659fd1c",
-      "short": "9ea1730",
-      "branch": "main",
+      "commit": "42134dc326190bc7283a33cbc7e658e790ad4bb8",
+      "short": "42134dc",
+      "branch": "retrain-extreme",
       "dirty": true,
       "changed_files": [
-        ".claude/skills/run-tests/SKILL.md",
-        "scripts/build_dataset.py",
-        "scripts/detection_testing.py",
-        "scripts/pd_vs_distance.py",
-        "scripts/train.py",
-        "src/components/detection.py",
-        "src/data/features.py",
-        "src/evaluation/baselines/detection_classes.py",
-        "src/evaluation/baselines/models/MDN.joblib",
-        "src/evaluation/contexts/_agent_guide.md",
-        "src/evaluation/record/__main__.py",
-        "src/evaluation/record/documents.py",
-        "src/evaluation/record/registry.py",
-        "src/evaluation/record/render.py",
-        "src/evaluation/record/store.py",
-        "src/evaluation/suites/detection_tests.py",
-        "src/feature_building/nn.py"
+        "models/extreme/full_classifier.joblib",
+        "models/extreme/no_nn_distance/full_classifier.joblib",
+        "models/extreme/no_snr_channel/full_classifier.joblib",
+        "models/extreme/no_snr_channel/train_manifest.json",
+        "models/extreme/snr_channel_only/full_classifier.joblib",
+        "models/extreme/train_manifest.json",
+        "models/position_model.joblib",
+        "models/train_manifest.json",
+        "src/evaluation/baselines/models/quantile.joblib"
       ],
-      "changed_sha256": "8daf34a0de82211d571a0487b37fcf5885f3575001c9b25a1cc0956a320bbc11",
-      "n_untracked": 7
+      "changed_sha256": "f312aa136870c9ee5dc48d45b5bc648f9d65f1ff8083a1a2f8895eefb1c15635",
+      "n_untracked": 2
     }
   },
   "split": {
@@ -62,27 +54,27 @@
         "file": "data/feature_cache_extreme/full_class_features.csv",
         "sha256": "311fca8c2f0139a56695caa681c5cbaf601ccbbb6dad6a2e8a4595af54a1fbbe",
         "features": [
-          "speed",
-          "nn_norm_ang_sep",
           "abs_frac_v",
-          "bistatic_range_m",
-          "rss_max",
-          "rx_elevation_deg",
-          "n_targets",
-          "first_rss_minus_dom",
-          "nn_norm_range_sep",
-          "k_factor_db",
-          "aoa_spread_w",
-          "abs_bistatic_doppler_hz",
-          "dom_excess_delay",
           "rms_delay_spread",
-          "radial_velocity",
+          "speed",
+          "first_rss_minus_dom",
+          "dom_excess_delay",
+          "abs_frac_u",
+          "n_mpc",
+          "nn_norm_range_sep",
+          "abs_bistatic_doppler_hz",
+          "rx_elevation_deg",
+          "aoa_spread_w",
+          "nn_norm_ang_sep",
+          "rss_total_db",
           "log_R",
           "az_off_boresight",
+          "bistatic_range_m",
+          "n_targets",
+          "radial_velocity",
+          "k_factor_db",
           "zoa_spread_w",
-          "abs_frac_u",
-          "rss_total_db",
-          "n_mpc"
+          "rss_max"
         ],
         "splits": {
           "fit": {
@@ -279,10 +271,10 @@
           }
         },
         "path": "models/extreme/no_nn_distance/full_classifier.joblib",
-        "sha256": "d42cac7efbe102b31580d2f6c969ea6b8bcdc9314798d7838850656013ad7d8f",
-        "modified": "2026-12-19T23:51:26"
+        "sha256": "159b487a751148a828e70a3a9c19f1570a81a88c51243c4268d4be6d6f4d5997",
+        "modified": "2026-12-21T19:26:12"
       },
-      "fit_seconds": 9.0
+      "fit_seconds": 7.2
     }
   }
 }

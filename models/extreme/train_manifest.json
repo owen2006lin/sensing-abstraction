@@ -1,15 +1,15 @@
 {
-  "trained": "2026-12-19T22:59:54",
+  "trained": "2026-12-21T19:26:14",
   "git": {
-    "commit": "9ea1730a21c38daf337711a19bb402680659fd1c",
-    "short": "9ea1730",
-    "branch": "main",
+    "commit": "42134dc326190bc7283a33cbc7e658e790ad4bb8",
+    "short": "42134dc",
+    "branch": "retrain-extreme",
     "dirty": true,
-    "changed_sha256": "c37f09a54e58bc6ca75b5c60dee3b10f6e042ad1614ae3c9603b71054f55235a",
-    "n_untracked": 5
+    "changed_sha256": "05670d79586fd2f8686ba0fd38a8e11cce912d552e9ea5864d0dd26f6c87e5bc",
+    "n_untracked": 0
   },
   "environment": {
-    "timestamp": "2026-12-19T22:59:54",
+    "timestamp": "2026-12-21T19:26:14",
     "python": "3.12.3",
     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
     "packages": {
@@ -23,23 +23,20 @@
       "shap": "0.52.0"
     },
     "git": {
-      "commit": "9ea1730a21c38daf337711a19bb402680659fd1c",
-      "short": "9ea1730",
-      "branch": "main",
+      "commit": "42134dc326190bc7283a33cbc7e658e790ad4bb8",
+      "short": "42134dc",
+      "branch": "retrain-extreme",
       "dirty": true,
       "changed_files": [
-        "scripts/build_dataset.py",
-        "scripts/detection_testing.py",
-        "scripts/pd_vs_distance.py",
-        "scripts/train.py",
-        "src/evaluation/baselines/detection_classes.py",
-        "src/evaluation/baselines/models/MDN.joblib",
-        "src/evaluation/record/registry.py",
-        "src/evaluation/suites/detection_tests.py",
-        "src/feature_building/nn.py"
+        "models/extreme/full_classifier.joblib",
+        "models/extreme/no_nn_distance/full_classifier.joblib",
+        "models/extreme/no_snr_channel/full_classifier.joblib",
+        "models/extreme/snr_channel_only/full_classifier.joblib",
+        "models/position_model.joblib",
+        "src/evaluation/baselines/models/quantile.joblib"
       ],
-      "changed_sha256": "c37f09a54e58bc6ca75b5c60dee3b10f6e042ad1614ae3c9603b71054f55235a",
-      "n_untracked": 5
+      "changed_sha256": "05670d79586fd2f8686ba0fd38a8e11cce912d552e9ea5864d0dd26f6c87e5bc",
+      "n_untracked": 0
     }
   },
   "split": {
@@ -54,27 +51,27 @@
         "file": "data/feature_cache_extreme/full_class_features.csv",
         "sha256": "311fca8c2f0139a56695caa681c5cbaf601ccbbb6dad6a2e8a4595af54a1fbbe",
         "features": [
-          "aoa_spread_w",
+          "abs_frac_v",
           "rms_delay_spread",
-          "bistatic_range_m",
+          "speed",
+          "first_rss_minus_dom",
           "dom_excess_delay",
-          "log_R",
           "abs_frac_u",
           "n_mpc",
           "nn_norm_range_sep",
-          "rx_elevation_deg",
-          "k_factor_db",
           "abs_bistatic_doppler_hz",
-          "speed",
-          "rss_total_db",
-          "az_off_boresight",
-          "abs_frac_v",
-          "n_targets",
-          "first_rss_minus_dom",
-          "rss_max",
+          "rx_elevation_deg",
+          "aoa_spread_w",
           "nn_norm_ang_sep",
+          "rss_total_db",
+          "log_R",
+          "az_off_boresight",
+          "bistatic_range_m",
+          "n_targets",
+          "radial_velocity",
+          "k_factor_db",
           "zoa_spread_w",
-          "radial_velocity"
+          "rss_max"
         ],
         "splits": {
           "fit": {
@@ -115,6 +112,7 @@
           }
         }
       },
+      "dropped_features": [],
       "model": {
         "class": "src.components.detection.FullClassifier",
         "settings": {
@@ -267,10 +265,10 @@
           }
         },
         "path": "models/extreme/full_classifier.joblib",
-        "sha256": "42dae818a692affe68bff67698cce2e5f17cf16ed4006c42cf1632432d78abba",
-        "modified": "2026-12-19T23:00:00"
+        "sha256": "3f6b34abfb50a8b9d8c2cd53ce78bc5a7d70e9c1f2df453d844280c06c2cc04f",
+        "modified": "2026-12-21T19:25:16"
       },
-      "fit_seconds": 5.3
+      "fit_seconds": 4.5
     }
   }
 }

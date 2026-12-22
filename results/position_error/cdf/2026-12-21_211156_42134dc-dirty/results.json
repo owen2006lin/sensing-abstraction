@@ -1,0 +1,13 @@
+{
+  "scalars": [],
+  "notes": [
+    "Run from a working tree with uncommitted changes (spec.json environment.git lists the changed files)."
+  ],
+  "tables": {},
+  "figures": {
+    "cdf_3d_error": {
+      "path": "figures/cdf_3d_error.png",
+      "caption": "ECDF of 3D error: ISAC (truth), position model, quantile regressor, climatology, x axis clipped at the largest 99.9th percentile"
+    }
+  }
+}

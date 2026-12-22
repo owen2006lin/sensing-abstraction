@@ -1,0 +1,10 @@
+{
+  "suite": "position_error",
+  "test": "cdf",
+  "run_id": "2026-12-21_211156_42134dc-dirty",
+  "started": "2026-12-21T21:11:44",
+  "created": "2026-12-21T21:11:56",
+  "previous_run": "2026-12-20_233651_9ea1730-dirty",
+  "rerun_of": null,
+  "fingerprint": "c950ef4f99d144d26c422aef6f40bc197c2be437be672bc8b518f0cb2540aa45"
+}

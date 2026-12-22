@@ -1,0 +1,425 @@
+{
+  "scalars": [
+    {
+      "invocation": 0,
+      "metric": "features_mean",
+      "value": 0.04080813930049772
+    },
+    {
+      "invocation": 0,
+      "metric": "features_min",
+      "value": 0.0344384859999991
+    },
+    {
+      "invocation": 0,
+      "metric": "features_max",
+      "value": 0.05220838300010655
+    },
+    {
+      "invocation": 0,
+      "metric": "detection_mean",
+      "value": 0.053255368599275245
+    },
+    {
+      "invocation": 0,
+      "metric": "detection_min",
+      "value": 0.04952685399985057
+    },
+    {
+      "invocation": 0,
+      "metric": "detection_max",
+      "value": 0.06211179399906541
+    },
+    {
+      "invocation": 0,
+      "metric": "error_mean",
+      "value": 0.24155177249995177
+    },
+    {
+      "invocation": 0,
+      "metric": "error_min",
+      "value": 0.2296601029993326
+    },
+    {
+      "invocation": 0,
+      "metric": "error_max",
+      "value": 0.254971096997906
+    },
+    {
+      "invocation": 0,
+      "metric": "total_mean",
+      "value": 0.3356152803997247
+    },
+    {
+      "invocation": 0,
+      "metric": "total_min",
+      "value": 0.31850071900043986
+    },
+    {
+      "invocation": 0,
+      "metric": "total_max",
+      "value": 0.35015959500015015
+    },
+    {
+      "invocation": 0,
+      "metric": "load_seconds",
+      "value": 0.024213409000367392
+    },
+    {
+      "invocation": 0,
+      "metric": "seconds_per_drop",
+      "value": 7.348703315080462e-05
+    },
+    {
+      "invocation": 0,
+      "metric": "seconds_per_target",
+      "value": 3.385266092391817e-05
+    },
+    {
+      "invocation": 1,
+      "metric": "features_mean",
+      "value": 0.0379975548999937
+    },
+    {
+      "invocation": 1,
+      "metric": "features_min",
+      "value": 0.03451060599763878
+    },
+    {
+      "invocation": 1,
+      "metric": "features_max",
+      "value": 0.041822172002866864
+    },
+    {
+      "invocation": 1,
+      "metric": "detection_mean",
+      "value": 0.05337568960057979
+    },
+    {
+      "invocation": 1,
+      "metric": "detection_min",
+      "value": 0.04634158800035948
+    },
+    {
+      "invocation": 1,
+      "metric": "detection_max",
+      "value": 0.06307735500013223
+    },
+    {
+      "invocation": 1,
+      "metric": "error_mean",
+      "value": 0.2475440812002489
+    },
+    {
+      "invocation": 1,
+      "metric": "error_min",
+      "value": 0.23263683100230992
+    },
+    {
+      "invocation": 1,
+      "metric": "error_max",
+      "value": 0.2661209769976267
+    },
+    {
+      "invocation": 1,
+      "metric": "total_mean",
+      "value": 0.3389173257008224
+    },
+    {
+      "invocation": 1,
+      "metric": "total_min",
+      "value": 0.3266194540010474
+    },
+    {
+      "invocation": 1,
+      "metric": "total_max",
+      "value": 0.3552235980023397
+    },
+    {
+      "invocation": 1,
+      "metric": "load_seconds",
+      "value": 0.01950912100073765
+    },
+    {
+      "invocation": 1,
+      "metric": "seconds_per_drop",
+      "value": 7.421005598879404e-05
+    },
+    {
+      "invocation": 1,
+      "metric": "seconds_per_target",
+      "value": 3.418572984676442e-05
+    },
+    {
+      "invocation": 2,
+      "metric": "features_mean",
+      "value": 0.03794893640006194
+    },
+    {
+      "invocation": 2,
+      "metric": "features_min",
+      "value": 0.033630870002525626
+    },
+    {
+      "invocation": 2,
+      "metric": "features_max",
+      "value": 0.04177023000011104
+    },
+    {
+      "invocation": 2,
+      "metric": "detection_mean",
+      "value": 0.05381577070002095
+    },
+    {
+      "invocation": 2,
+      "metric": "detection_min",
+      "value": 0.0501197020021209
+    },
+    {
+      "invocation": 2,
+      "metric": "detection_max",
+      "value": 0.06287858500218135
+    },
+    {
+      "invocation": 2,
+      "metric": "error_mean",
+      "value": 0.2485934054995596
+    },
+    {
+      "invocation": 2,
+      "metric": "error_min",
+      "value": 0.23505422399830422
+    },
+    {
+      "invocation": 2,
+      "metric": "error_max",
+      "value": 0.2565778450007201
+    },
+    {
+      "invocation": 2,
+      "metric": "total_mean",
+      "value": 0.3403581125996425
+    },
+    {
+      "invocation": 2,
+      "metric": "total_min",
+      "value": 0.3283130819982034
+    },
+    {
+      "invocation": 2,
+      "metric": "total_max",
+      "value": 0.3492497480001475
+    },
+    {
+      "invocation": 2,
+      "metric": "load_seconds",
+      "value": 0.026438251999934437
+    },
+    {
+      "invocation": 2,
+      "metric": "seconds_per_drop",
+      "value": 7.452553374198435e-05
+    },
+    {
+      "invocation": 2,
+      "metric": "seconds_per_target",
+      "value": 3.433105836187639e-05
+    },
+    {
+      "invocation": "range",
+      "metric": "features_mean_lo",
+      "value": 0.03794893640006194
+    },
+    {
+      "invocation": "range",
+      "metric": "features_mean_hi",
+      "value": 0.04080813930049772
+    },
+    {
+      "invocation": "range",
+      "metric": "features_min_lo",
+      "value": 0.033630870002525626
+    },
+    {
+      "invocation": "range",
+      "metric": "features_min_hi",
+      "value": 0.03451060599763878
+    },
+    {
+      "invocation": "range",
+      "metric": "features_max_lo",
+      "value": 0.04177023000011104
+    },
+    {
+      "invocation": "range",
+      "metric": "features_max_hi",
+      "value": 0.05220838300010655
+    },
+    {
+      "invocation": "range",
+      "metric": "detection_mean_lo",
+      "value": 0.053255368599275245
+    },
+    {
+      "invocation": "range",
+      "metric": "detection_mean_hi",
+      "value": 0.05381577070002095
+    },
+    {
+      "invocation": "range",
+      "metric": "detection_min_lo",
+      "value": 0.04634158800035948
+    },
+    {
+      "invocation": "range",
+      "metric": "detection_min_hi",
+      "value": 0.0501197020021209
+    },
+    {
+      "invocation": "range",
+      "metric": "detection_max_lo",
+      "value": 0.06211179399906541
+    },
+    {
+      "invocation": "range",
+      "metric": "detection_max_hi",
+      "value": 0.06307735500013223
+    },
+    {
+      "invocation": "range",
+      "metric": "error_mean_lo",
+      "value": 0.24155177249995177
+    },
+    {
+      "invocation": "range",
+      "metric": "error_mean_hi",
+      "value": 0.2485934054995596
+    },
+    {
+      "invocation": "range",
+      "metric": "error_min_lo",
+      "value": 0.2296601029993326
+    },
+    {
+      "invocation": "range",
+      "metric": "error_min_hi",
+      "value": 0.23505422399830422
+    },
+    {
+      "invocation": "range",
+      "metric": "error_max_lo",
+      "value": 0.254971096997906
+    },
+    {
+      "invocation": "range",
+      "metric": "error_max_hi",
+      "value": 0.2661209769976267
+    },
+    {
+      "invocation": "range",
+      "metric": "total_mean_lo",
+      "value": 0.3356152803997247
+    },
+    {
+      "invocation": "range",
+      "metric": "total_mean_hi",
+      "value": 0.3403581125996425
+    },
+    {
+      "invocation": "range",
+      "metric": "total_min_lo",
+      "value": 0.31850071900043986
+    },
+    {
+      "invocation": "range",
+      "metric": "total_min_hi",
+      "value": 0.3283130819982034
+    },
+    {
+      "invocation": "range",
+      "metric": "total_max_lo",
+      "value": 0.3492497480001475
+    },
+    {
+      "invocation": "range",
+      "metric": "total_max_hi",
+      "value": 0.3552235980023397
+    },
+    {
+      "invocation": "range",
+      "metric": "load_seconds_lo",
+      "value": 0.01950912100073765
+    },
+    {
+      "invocation": "range",
+      "metric": "load_seconds_hi",
+      "value": 0.026438251999934437
+    },
+    {
+      "invocation": "range",
+      "metric": "seconds_per_drop_lo",
+      "value": 7.348703315080462e-05
+    },
+    {
+      "invocation": "range",
+      "metric": "seconds_per_drop_hi",
+      "value": 7.452553374198435e-05
+    },
+    {
+      "invocation": "range",
+      "metric": "seconds_per_target_lo",
+      "value": 3.385266092391817e-05
+    },
+    {
+      "invocation": "range",
+      "metric": "seconds_per_target_hi",
+      "value": 3.433105836187639e-05
+    }
+  ],
+  "notes": [
+    "error generation is 72.0% to 73.0% of the mean total across invocations.",
+    "Model loading (load_seconds) is excluded from every stage and from seconds_per_drop.",
+    "The reference sensing processor's per drop runtime is not measured here; a speedup needs it from elsewhere (5GNRad).",
+    "Run from a working tree with uncommitted changes (spec.json environment.git lists the changed files)."
+  ],
+  "tables": {
+    "runs": {
+      "path": "tables/runs.csv",
+      "rows": 30,
+      "columns": [
+        "invocation",
+        "run",
+        "features",
+        "detection",
+        "error",
+        "total",
+        "n_targets",
+        "n_detected",
+        "load_seconds"
+      ]
+    },
+    "invocations": {
+      "path": "tables/invocations.csv",
+      "rows": 3,
+      "columns": [
+        "invocation",
+        "features_mean",
+        "features_min",
+        "features_max",
+        "detection_mean",
+        "detection_min",
+        "detection_max",
+        "error_mean",
+        "error_min",
+        "error_max",
+        "total_mean",
+        "total_min",
+        "total_max",
+        "load_seconds",
+        "seconds_per_drop",
+        "seconds_per_target"
+      ]
+    }
+  },
+  "figures": {}
+}

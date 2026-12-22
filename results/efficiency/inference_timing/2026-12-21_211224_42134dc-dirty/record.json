@@ -1,0 +1,10 @@
+{
+  "suite": "efficiency",
+  "test": "inference_timing",
+  "run_id": "2026-12-21_211224_42134dc-dirty",
+  "started": "2026-12-21T21:12:08",
+  "created": "2026-12-21T21:12:24",
+  "previous_run": null,
+  "rerun_of": null,
+  "fingerprint": "72891a2d373a857d5129f6205582fd8cdc26ff16828729d302a2be2ffc53dd06"
+}

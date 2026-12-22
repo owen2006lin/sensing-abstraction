@@ -1,0 +1,10 @@
+{
+  "suite": "position_error",
+  "test": "angle_w1",
+  "run_id": "2026-12-21_211124_42134dc-dirty",
+  "started": "2026-12-21T20:49:14",
+  "created": "2026-12-21T21:11:24",
+  "previous_run": "2026-12-21_002646_9ea1730-dirty",
+  "rerun_of": null,
+  "fingerprint": "8b133562bf874f924e42eb5ac2f043a78cbf8904db3d0c173ee1b7e8add08299"
+}

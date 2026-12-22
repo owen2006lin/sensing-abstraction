@@ -1,0 +1,10 @@
+{
+  "suite": "detection",
+  "test": "feature_ablation",
+  "run_id": "2026-12-21_201521_42134dc-dirty",
+  "started": "2026-12-21T20:15:21",
+  "created": "2026-12-21T20:15:21",
+  "previous_run": "2026-12-20_000721_9ea1730-dirty",
+  "rerun_of": null,
+  "fingerprint": "5d1879544355d272eacc5f8ab239a37e24d80f24164053bcf270756fa8124269"
+}

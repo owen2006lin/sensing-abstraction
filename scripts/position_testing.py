@@ -230,7 +230,8 @@ def record_slices_notes(record : TestRecord, slices : dict, test_features : pl.D
     for feature, table in slices.items():
         n_dropped = len(test_features) - int(table.filter(pl.col("model") == table["model"][0])["n"].sum())
         if n_dropped:
-            record.note(f"{feature}: {n_dropped} test rows with a null value are dropped before binning.")
+            record.note(f"{feature}: {n_dropped} isolated test rows (no neighbour, separation at its fill value "
+                        f"or null) are dropped before binning.")
         for metric in ["w1", "crps"]:
             best = (table.sort(metric).group_by("f_mid", maintain_order = True).first().sort("f_mid"))
             counts = best["model"].value_counts().sort("count", descending = True)

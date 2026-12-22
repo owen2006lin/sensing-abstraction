@@ -1,0 +1,208 @@
+{
+  "scalars": [
+    {
+      "model": "climatology",
+      "metric": "w1",
+      "value": 0.020180857848762182
+    },
+    {
+      "model": "climatology",
+      "metric": "w1_lo",
+      "value": 0.021990834882179577
+    },
+    {
+      "model": "climatology",
+      "metric": "w1_hi",
+      "value": 0.05742646606222666
+    },
+    {
+      "model": "climatology",
+      "metric": "crps",
+      "value": 0.9831891141093086
+    },
+    {
+      "model": "climatology",
+      "metric": "crps_lo",
+      "value": 0.9587098949288365
+    },
+    {
+      "model": "climatology",
+      "metric": "crps_hi",
+      "value": 1.0096774785592741
+    },
+    {
+      "model": "climatology",
+      "metric": "crpss",
+      "value": 0.0
+    },
+    {
+      "model": "climatology",
+      "metric": "crpss_lo",
+      "value": 0.0
+    },
+    {
+      "model": "climatology",
+      "metric": "crpss_hi",
+      "value": 0.0
+    },
+    {
+      "model": "climatology",
+      "metric": "w1_null_p",
+      "value": 0.73
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "w1",
+      "value": 0.08094246251891171
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "w1_lo",
+      "value": 0.06438407133367534
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "w1_hi",
+      "value": 0.09922200866652658
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "crps",
+      "value": 0.1975442180977168
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "crps_lo",
+      "value": 0.18143477903830535
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "crps_hi",
+      "value": 0.21512026539388038
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "crpss",
+      "value": 0.7990781068841714
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "crpss_lo",
+      "value": 0.7847025174275798
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "crpss_hi",
+      "value": 0.8124809180658413
+    },
+    {
+      "model": "direct (B2)",
+      "metric": "w1_null_p",
+      "value": 0.005
+    },
+    {
+      "model": "position model",
+      "metric": "w1",
+      "value": 0.01765728186066507
+    },
+    {
+      "model": "position model",
+      "metric": "w1_lo",
+      "value": 0.015024239999377268
+    },
+    {
+      "model": "position model",
+      "metric": "w1_hi",
+      "value": 0.03440026838782748
+    },
+    {
+      "model": "position model",
+      "metric": "crps",
+      "value": 0.1420503890669371
+    },
+    {
+      "model": "position model",
+      "metric": "crps_lo",
+      "value": 0.12443984069756567
+    },
+    {
+      "model": "position model",
+      "metric": "crps_hi",
+      "value": 0.15994752465075568
+    },
+    {
+      "model": "position model",
+      "metric": "crpss",
+      "value": 0.855520787376065
+    },
+    {
+      "model": "position model",
+      "metric": "crpss_lo",
+      "value": 0.8396583331676303
+    },
+    {
+      "model": "position model",
+      "metric": "crpss_hi",
+      "value": 0.8708406974990008
+    },
+    {
+      "model": "position model",
+      "metric": "w1_null_p",
+      "value": 0.265
+    }
+  ],
+  "notes": [
+    "W1 null p value at its floor 1/(199 + 1) = 0.0050 for: direct (B2).",
+    "climatology: point w1 0.02018 lies outside its percentile CI [0.02199, 0.05743].",
+    "'climatology' is the CRPSS reference, so its crpss is 0 with CI [0, 0] by construction.",
+    "Run from a working tree with uncommitted changes (spec.json environment.git lists the changed files)."
+  ],
+  "tables": {
+    "scores": {
+      "path": "tables/scores.csv",
+      "rows": 12,
+      "columns": [
+        "model",
+        "metric",
+        "value",
+        "lo",
+        "hi"
+      ]
+    },
+    "table_v": {
+      "path": "tables/table_v.csv",
+      "rows": 3,
+      "columns": [
+        "model",
+        "w1",
+        "w1_lo",
+        "w1_hi",
+        "w1_null_p",
+        "crps",
+        "crps_lo",
+        "crps_hi",
+        "crpss",
+        "crpss_lo",
+        "crpss_hi"
+      ]
+    }
+  },
+  "figures": {
+    "w1_null_climatology": {
+      "path": "figures/w1_null_climatology.png",
+      "caption": "Real 3D error's mean W1 to the 199 climatology draws against each draw's mean W1 to the others"
+    },
+    "w1_null_direct_b2": {
+      "path": "figures/w1_null_direct_b2.png",
+      "caption": "Real 3D error's mean W1 to the 199 direct (B2) draws against each draw's mean W1 to the others"
+    },
+    "w1_null_position_model": {
+      "path": "figures/w1_null_position_model.png",
+      "caption": "Real 3D error's mean W1 to the 199 position model draws against each draw's mean W1 to the others"
+    },
+    "marginals": {
+      "path": "figures/marginals.png",
+      "caption": "ISAC 3D error against each model's pooled draws (0.1% to 99.9% of ISAC)"
+    }
+  }
+}
