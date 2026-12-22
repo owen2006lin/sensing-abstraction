@@ -172,9 +172,20 @@ Source: [`position_error/angle_w1/2026-12-21_211124_42134dc-dirty`](results/posi
 
 ### CDF of 3D position error (paper Fig. 3)
 
-![3D position error CDF](results/position_error/cdf/2026-12-21_211156_42134dc-dirty/figures/cdf_3d_error.png)
+![3D position error CDF](results/position_error/cdf/2026-12-21_230925_9db806e-dirty/figures/cdf_3d_error.png)
 
-Source: [`position_error/cdf/2026-12-21_211156_42134dc-dirty`](results/position_error/cdf/2026-12-21_211156_42134dc-dirty/report.md), with 50 draws per target. The retrained models' curves can't be told apart from the pre-retrain figure by eye.
+Percentiles of the plotted curves, in metres (ISAC's value, then each model minus ISAC):
+
+| Percentile | ISAC | Climatology − ISAC | Quantile reg. − ISAC | Proposed − ISAC |
+|---|---|---|---|---|
+| 50th | 2.964 | −0.008 | +0.010 | +0.002 |
+| 67th | 3.693 | +0.032 | +0.000 | +0.003 |
+| 90th | 5.279 | −0.005 | −0.097 | +0.003 |
+| 95th | 6.159 | −0.045 | −0.246 | +0.012 |
+| 99th | 10.597 | −0.647 | −2.367 | −0.702 |
+| 99.9th | 18.528 | +0.446 | −1.501 | +0.447 |
+
+Source: [`position_error/cdf/2026-12-21_230925_9db806e-dirty`](results/position_error/cdf/2026-12-21_230925_9db806e-dirty/report.md), with 50 draws per target. The figure is byte-identical to the previous run's. The numbers behind every curve are in [`percentiles.csv`](results/position_error/cdf/2026-12-21_230925_9db806e-dirty/tables/percentiles.csv) and [`ecdf_grid.csv`](results/position_error/cdf/2026-12-21_230925_9db806e-dirty/tables/ecdf_grid.csv) (each curve's CDF every 0.05 m from 0 to 19 m). ISAC's 99th percentile rests on about 90 targets and its 99.9th on about 9, so the tail gaps are noisy; Proposed and climatology are off by nearly the same amounts there.
 
 ### 3D position error by sensing condition (extended)
 
@@ -245,6 +256,6 @@ All runs below use the models retrained on 2026-12-21 (commit `42134dc`). Every 
 | Table V (range) | `position_error/range_w1` | [2026-12-21_204901_42134dc-dirty](results/position_error/range_w1/2026-12-21_204901_42134dc-dirty/report.md) | signed off |
 | Table V (C2ST) | `position_error/c2st` | [2026-12-21_201643_42134dc-dirty](results/position_error/c2st/2026-12-21_201643_42134dc-dirty/report.md) | signed off |
 | Table VI | `position_error/angle_w1` | [2026-12-21_211124_42134dc-dirty](results/position_error/angle_w1/2026-12-21_211124_42134dc-dirty/report.md) | signed off |
-| Fig. 3 | `position_error/cdf` | [2026-12-21_211156_42134dc-dirty](results/position_error/cdf/2026-12-21_211156_42134dc-dirty/report.md) | signed off |
+| Fig. 3 | `position_error/cdf` | [2026-12-21_230925_9db806e-dirty](results/position_error/cdf/2026-12-21_230925_9db806e-dirty/report.md) | signed off |
 | Extended: slices | `position_error/slices` | [2026-12-21_203151_42134dc-dirty](results/position_error/slices/2026-12-21_203151_42134dc-dirty/report.md) | signed off |
 | Table VII | `efficiency/inference_timing` | [2026-12-21_211224_42134dc-dirty](results/efficiency/inference_timing/2026-12-21_211224_42134dc-dirty/report.md) | signed off |

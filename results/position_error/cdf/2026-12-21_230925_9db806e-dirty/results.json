@@ -1,0 +1,325 @@
+{
+  "scalars": [
+    {
+      "curve": "ISAC (truth)",
+      "percentile": 50.0,
+      "metric": "error_m",
+      "value": 2.96366981600899
+    },
+    {
+      "curve": "ISAC (truth)",
+      "percentile": 50.0,
+      "metric": "minus_isac_m",
+      "value": 0.0
+    },
+    {
+      "curve": "ISAC (truth)",
+      "percentile": 67.0,
+      "metric": "error_m",
+      "value": 3.69334924627588
+    },
+    {
+      "curve": "ISAC (truth)",
+      "percentile": 67.0,
+      "metric": "minus_isac_m",
+      "value": 0.0
+    },
+    {
+      "curve": "ISAC (truth)",
+      "percentile": 90.0,
+      "metric": "error_m",
+      "value": 5.27927142281799
+    },
+    {
+      "curve": "ISAC (truth)",
+      "percentile": 90.0,
+      "metric": "minus_isac_m",
+      "value": 0.0
+    },
+    {
+      "curve": "ISAC (truth)",
+      "percentile": 95.0,
+      "metric": "error_m",
+      "value": 6.1588277337056
+    },
+    {
+      "curve": "ISAC (truth)",
+      "percentile": 95.0,
+      "metric": "minus_isac_m",
+      "value": 0.0
+    },
+    {
+      "curve": "ISAC (truth)",
+      "percentile": 99.0,
+      "metric": "error_m",
+      "value": 10.597195902213187
+    },
+    {
+      "curve": "ISAC (truth)",
+      "percentile": 99.0,
+      "metric": "minus_isac_m",
+      "value": 0.0
+    },
+    {
+      "curve": "ISAC (truth)",
+      "percentile": 99.9,
+      "metric": "error_m",
+      "value": 18.527608354129175
+    },
+    {
+      "curve": "ISAC (truth)",
+      "percentile": 99.9,
+      "metric": "minus_isac_m",
+      "value": 0.0
+    },
+    {
+      "curve": "position model",
+      "percentile": 50.0,
+      "metric": "error_m",
+      "value": 2.9653916972414662
+    },
+    {
+      "curve": "position model",
+      "percentile": 50.0,
+      "metric": "minus_isac_m",
+      "value": 0.0017218812324761856
+    },
+    {
+      "curve": "position model",
+      "percentile": 67.0,
+      "metric": "error_m",
+      "value": 3.6963006536803253
+    },
+    {
+      "curve": "position model",
+      "percentile": 67.0,
+      "metric": "minus_isac_m",
+      "value": 0.0029514074044452165
+    },
+    {
+      "curve": "position model",
+      "percentile": 90.0,
+      "metric": "error_m",
+      "value": 5.282624736731276
+    },
+    {
+      "curve": "position model",
+      "percentile": 90.0,
+      "metric": "minus_isac_m",
+      "value": 0.0033533139132861933
+    },
+    {
+      "curve": "position model",
+      "percentile": 95.0,
+      "metric": "error_m",
+      "value": 6.170492794464025
+    },
+    {
+      "curve": "position model",
+      "percentile": 95.0,
+      "metric": "minus_isac_m",
+      "value": 0.011665060758424772
+    },
+    {
+      "curve": "position model",
+      "percentile": 99.0,
+      "metric": "error_m",
+      "value": 9.89507824612621
+    },
+    {
+      "curve": "position model",
+      "percentile": 99.0,
+      "metric": "minus_isac_m",
+      "value": -0.7021176560869762
+    },
+    {
+      "curve": "position model",
+      "percentile": 99.9,
+      "metric": "error_m",
+      "value": 18.97499850208681
+    },
+    {
+      "curve": "position model",
+      "percentile": 99.9,
+      "metric": "minus_isac_m",
+      "value": 0.4473901479576341
+    },
+    {
+      "curve": "quantile regressor",
+      "percentile": 50.0,
+      "metric": "error_m",
+      "value": 2.974015563999931
+    },
+    {
+      "curve": "quantile regressor",
+      "percentile": 50.0,
+      "metric": "minus_isac_m",
+      "value": 0.01034574799094079
+    },
+    {
+      "curve": "quantile regressor",
+      "percentile": 67.0,
+      "metric": "error_m",
+      "value": 3.69354042949715
+    },
+    {
+      "curve": "quantile regressor",
+      "percentile": 67.0,
+      "metric": "minus_isac_m",
+      "value": 0.00019118322126976395
+    },
+    {
+      "curve": "quantile regressor",
+      "percentile": 90.0,
+      "metric": "error_m",
+      "value": 5.182484000325272
+    },
+    {
+      "curve": "quantile regressor",
+      "percentile": 90.0,
+      "metric": "minus_isac_m",
+      "value": -0.0967874224927181
+    },
+    {
+      "curve": "quantile regressor",
+      "percentile": 95.0,
+      "metric": "error_m",
+      "value": 5.913121199064293
+    },
+    {
+      "curve": "quantile regressor",
+      "percentile": 95.0,
+      "metric": "minus_isac_m",
+      "value": -0.24570653464130654
+    },
+    {
+      "curve": "quantile regressor",
+      "percentile": 99.0,
+      "metric": "error_m",
+      "value": 8.230038902242045
+    },
+    {
+      "curve": "quantile regressor",
+      "percentile": 99.0,
+      "metric": "minus_isac_m",
+      "value": -2.367156999971142
+    },
+    {
+      "curve": "quantile regressor",
+      "percentile": 99.9,
+      "metric": "error_m",
+      "value": 17.02652478300886
+    },
+    {
+      "curve": "quantile regressor",
+      "percentile": 99.9,
+      "metric": "minus_isac_m",
+      "value": -1.501083571120315
+    },
+    {
+      "curve": "climatology",
+      "percentile": 50.0,
+      "metric": "error_m",
+      "value": 2.95616105448929
+    },
+    {
+      "curve": "climatology",
+      "percentile": 50.0,
+      "metric": "minus_isac_m",
+      "value": -0.007508761519700258
+    },
+    {
+      "curve": "climatology",
+      "percentile": 67.0,
+      "metric": "error_m",
+      "value": 3.72491591878015
+    },
+    {
+      "curve": "climatology",
+      "percentile": 67.0,
+      "metric": "minus_isac_m",
+      "value": 0.03156667250426981
+    },
+    {
+      "curve": "climatology",
+      "percentile": 90.0,
+      "metric": "error_m",
+      "value": 5.27447621569526
+    },
+    {
+      "curve": "climatology",
+      "percentile": 90.0,
+      "metric": "minus_isac_m",
+      "value": -0.004795207122730183
+    },
+    {
+      "curve": "climatology",
+      "percentile": 95.0,
+      "metric": "error_m",
+      "value": 6.11384783983033
+    },
+    {
+      "curve": "climatology",
+      "percentile": 95.0,
+      "metric": "minus_isac_m",
+      "value": -0.04497989387526946
+    },
+    {
+      "curve": "climatology",
+      "percentile": 99.0,
+      "metric": "error_m",
+      "value": 9.95001152374646
+    },
+    {
+      "curve": "climatology",
+      "percentile": 99.0,
+      "metric": "minus_isac_m",
+      "value": -0.6471843784667275
+    },
+    {
+      "curve": "climatology",
+      "percentile": 99.9,
+      "metric": "error_m",
+      "value": 18.9732359778231
+    },
+    {
+      "curve": "climatology",
+      "percentile": 99.9,
+      "metric": "minus_isac_m",
+      "value": 0.4456276236939267
+    }
+  ],
+  "notes": [
+    "Run from a working tree with uncommitted changes (spec.json environment.git lists the changed files)."
+  ],
+  "tables": {
+    "ecdf_grid": {
+      "path": "tables/ecdf_grid.csv",
+      "rows": 381,
+      "columns": [
+        "error_m",
+        "ISAC (truth)",
+        "position model",
+        "quantile regressor",
+        "climatology"
+      ]
+    },
+    "percentiles": {
+      "path": "tables/percentiles.csv",
+      "rows": 24,
+      "columns": [
+        "curve",
+        "n_values",
+        "percentile",
+        "error_m",
+        "minus_isac_m"
+      ]
+    }
+  },
+  "figures": {
+    "cdf_3d_error": {
+      "path": "figures/cdf_3d_error.png",
+      "caption": "ECDF of 3D error: ISAC (truth), position model, quantile regressor, climatology, x axis clipped at the largest 99.9th percentile"
+    }
+  }
+}
